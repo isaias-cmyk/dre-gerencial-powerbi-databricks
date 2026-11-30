@@ -21,7 +21,7 @@ Backup: `backups/lote2-1-20261102-160536/`.
 - ZIP restaurado em pasta isolada; quantidade e hashes dos 176 arquivos conferidos individualmente.
 - SHA-256 do ZIP: `B48E09E1E12CD51EF7C77A5B02448F0845EBF405C154FBCFEB94F86C9E46B78C`.
 
-[Preparação](evidencias/lote2-1-20261102-160536/preparacao.json), [situação Git](evidencias/lote2-1-20261102-160536/git.json) e [manifesto](../backups/lote2-1-20261102-160536/manifesto-sha256.json).
+[Preparação](evidencias/lote2-1-20261102-160536/preparacao.json), [situação Git](evidencias/lote2-1-20261102-160536/git.json) e manifesto (`backups/lote2-1-20261102-160536/manifesto-sha256.json`, mantido no backup local, fora do repositório).
 
 Rollback, se houver erro de abertura/cálculo: fechar Desktop, preservar o estado atual, verificar hashes do backup e recuperar em cópia isolada o model.tmdl anterior. A nova _Medidas.tmdl não existia no snapshot; retirá-la da cópia de recuperação somente após conferir dependências e preservar trabalho posterior. Comparar o conjunto restaurado, abrir/validar a cópia e só então decidir substituição do projeto. Não restaurar configurações locais nem sobrescrever documentação/trabalho mais recente sem análise. Backup no mesmo disco não protege contra perda física do disco.
 

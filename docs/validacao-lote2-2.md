@@ -10,7 +10,7 @@ Plano confrontado com a solicitação: sem divergência funcional. Autorizadas a
 
 Git continua fora de repositório: status/rev-parse código 128. Não houve init, commit ou publicação. Diferenças preexistentes desde a baseline da rodada anterior: PLANS.md, model.tmdl, _Medidas.tmdl, cache e dois localSettings. Novos arquivos preexistentes, inclusive consultas salvas pelo Desktop, estão na baseline atual. Causas não presumidas; todo o estado de entrada foi preservado. O snapshot atual, não uma versão antiga, é a referência deste lote. [Preparação/diferenças](evidencias/lote2-2-20261102-163559/preparacao.json).
 
-Backup atualizado: `backups/lote2-2-20261102-163559/`, 237 arquivos incluídos, cinco .pbi excluídos explicitamente; backups e .git excluídos. Snapshot/ZIP e restauração isolada conferidos por SHA-256 para todos os arquivos incluídos. ZIP SHA-256 `FA29E6155CB41F16A4495475BD71244A8440DB99049BE24D48D944C37BC5CCAC`. [Manifesto](../backups/lote2-2-20261102-163559/manifesto-sha256.json). Configurações/cache excluídos não foram editados; backup no mesmo disco não protege contra perda física.
+Backup atualizado: `backups/lote2-2-20261102-163559/`, 237 arquivos incluídos, cinco .pbi excluídos explicitamente; backups e .git excluídos. Snapshot/ZIP e restauração isolada conferidos por SHA-256 para todos os arquivos incluídos. ZIP SHA-256 `FA29E6155CB41F16A4495475BD71244A8440DB99049BE24D48D944C37BC5CCAC`. Manifesto (`backups/lote2-2-20261102-163559/manifesto-sha256.json`, mantido no backup local, fora do repositório). Configurações/cache excluídos não foram editados; backup no mesmo disco não protege contra perda física.
 
 ## Medidas implementadas
 

@@ -40,7 +40,7 @@ Ausência de isKey não prova ausência de unicidade nos dados; ausência de isN
 
 ### dim_calendario
 
-Arquivo: [dim_calendario.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/dim_calendario.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [dim_calendario.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/dim_calendario.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -55,7 +55,7 @@ Arquivo: [dim_calendario.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/d
 
 ### dim_conta
 
-Arquivo: [dim_conta.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/dim_conta.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [dim_conta.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/dim_conta.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -70,7 +70,7 @@ Arquivo: [dim_conta.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/defini
 
 ### dim_dre
 
-Arquivo: [dim_dre.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/dim_dre.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [dim_dre.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/dim_dre.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -83,7 +83,7 @@ Arquivo: [dim_dre.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definiti
 
 ### dim_filial
 
-Arquivo: [dim_filial.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/dim_filial.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [dim_filial.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/dim_filial.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -92,7 +92,7 @@ Arquivo: [dim_filial.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/defin
 
 ### fato_lancamentos
 
-Arquivo: [fato_lancamentos.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/fato_lancamentos.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [fato_lancamentos.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/fato_lancamentos.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -107,7 +107,7 @@ Arquivo: [fato_lancamentos.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel
 
 ### fato_orcamento
 
-Arquivo: [fato_orcamento.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/fato_orcamento.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [fato_orcamento.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/fato_orcamento.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -121,7 +121,7 @@ Arquivo: [fato_orcamento.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/d
 
 ### fato_previsao
 
-Arquivo: [fato_previsao.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/fato_previsao.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [fato_previsao.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/fato_previsao.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |
@@ -135,7 +135,7 @@ Arquivo: [fato_previsao.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/de
 
 ### vw_dre_comparativo
 
-Arquivo: [vw_dre_comparativo.tmdl](../DRE%20Moderno%20-%20Databricks.SemanticModel/definition/tables/vw_dre_comparativo.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
+Arquivo: [vw_dre_comparativo.tmdl](../DRE%20Moderno%20-%20Databricks2.SemanticModel/definition/tables/vw_dre_comparativo.tmdl). Partição Import/M; tabela e colunas sem isHidden explícito.
 
 | Coluna | Tipo TMDL | Agregação | Formato explícito | Linha |
 | --- | --- | --- | --- | ---: |

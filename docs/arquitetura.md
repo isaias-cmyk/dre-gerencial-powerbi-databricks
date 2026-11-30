@@ -4,7 +4,7 @@ Registro em 02/11/2026, horário America/Sao_Paulo. Responsável: Codex, por sol
 
 ## Estrutura encontrada
 
-Raiz: `C:\Projetos\PowerBI\DRE Moderno - Databricks`.
+Raiz: pasta local do projeto (o caminho absoluto não é relevante para o repositório).
 
 - PBIP 1.0: `DRE Moderno - Databricks.pbip` → pasta `DRE Moderno - Databricks.Report`.
 - PBIR 4.0: `Report/definition.pbir` → `../DRE Moderno - Databricks.SemanticModel`; schema definitionProperties 2.0.0.

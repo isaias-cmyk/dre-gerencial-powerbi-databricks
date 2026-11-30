@@ -1,97 +1,117 @@
-# DRE Moderno — Power BI + Databricks
+# Management P&L — Power BI on Databricks
 
-Relatório de **Demonstração do Resultado do Exercício (DRE)** com Realizado, Orçado e Previsto para três filiais, construído em Power BI (formato PBIP/TMDL/PBIR) sobre uma camada *gold* no Databricks. Projeto de portfólio/estudo com base didática fictícia (`DIDATICA-1.0`).
+*Versão em português: [README.pt-BR.md](README.pt-BR.md)*
 
-## Destaques
+A management **profit and loss (P&L / DRE)** report comparing Actual, Budget and Forecast for three branches. The data is built in Databricks as bronze, silver and gold layers on Unity Catalog, and the report is a Power BI project in PBIP format (TMDL model + PBIR report), so every change is versioned as text. Portfolio and study project on a fictional teaching dataset (`DIDATICA-1.0`).
 
-- **Período comparável**: os desvios só usam meses em que todas as filiais selecionadas têm Realizado; filtros que pegam meses sem Realizado retornam vazio, e não um desvio falso.
-- **Conciliação com a fonte**: cada lote de medidas foi conferido contra SQL independente no Databricks, com tolerância de R$ 0,01 e BLANK/NULL preservados (ver [docs/homologacao-fase5.md](docs/homologacao-fase5.md)).
-- **Detalhamento por conta contábil**: linha da DRE → grupo → conta, com sinal contábil e mesma regra de período comparável.
-- **Acessibilidade**: texto alternativo em todos os visuais, ordem de tabulação definida e segmentações sincronizadas entre páginas.
+## Highlights
 
-## Telas
+- **Medallion pipeline in Databricks:** Excel source → bronze (one Delta table per sheet, with lineage) → silver (typed, validated, 9 ledger tables consolidated into one) → gold star schema and an Actual × Budget × Forecast view. Notebook source in [databricks/](databricks/).
+- **Comparable period:** variances only use months in which every selected branch has Actuals, so a filter that reaches months without Actuals returns blank instead of a false variance.
+- **Reconciled against the source:** each batch of DAX measures was checked against independent SQL in Databricks with a R$ 0.01 tolerance, keeping BLANK and NULL distinct from zero (see [docs/homologacao-fase5.md](docs/homologacao-fase5.md)).
+- **Drill-down by account:** P&L line → group → account, with accounting sign and the same comparable-period rule.
+- **Accessibility:** alt text on every visual, defined tab order and slicers synced across pages.
 
-| Executiva | DRE |
+## Screenshots
+
+| Executive | P&L |
 | --- | --- |
-| ![Visão Executiva](docs/img/01-executiva.png) | ![DRE](docs/img/02-dre.png) |
-| **Filiais** | **Receitas** |
-| ![Filiais](docs/img/03-filiais.png) | ![Receitas](docs/img/04-receitas.png) |
-| **Despesas** | |
-| ![Despesas](docs/img/05-despesas.png) | |
+| ![Executive overview](docs/img/01-executiva.png) | ![P&L](docs/img/02-dre.png) |
+| **Branches** | **Revenue** |
+| ![Branches](docs/img/03-filiais.png) | ![Revenue](docs/img/04-receitas.png) |
+| **Expenses** | |
+| ![Expenses](docs/img/05-despesas.png) | |
 
-## Páginas
+## Pages
 
-| Página | Conteúdo |
+| Page | Content |
 | --- | --- |
-| Executiva | Cartões de Receita Líquida, Margem de Contribuição e Resultado Líquido (Realizado, Orçado, desvios, cumprimento); Receita Líquida mensal; cascata do desvio do Resultado Líquido por linha |
-| DRE | Matriz das linhas da DRE com Realizado, Orçado, Previsto, desvios em R$ e % e classificação colorida; cartões de EBITDA e EBIT |
-| Filiais | Receita Líquida, Margem e Resultado por filial; desvio da Receita e impacto no Resultado por filial |
-| Receitas | Receita Bruta e Deduções por grupo e conta; desvio por conta |
-| Despesas | Custos, despesas operacionais, resultado financeiro, depreciação, outras e IR/CSLL por grupo e conta; desvio por conta |
+| Executive | Cards for Net Revenue, Contribution Margin and Net Income (Actual, Budget, variances, budget achievement); monthly Net Revenue; waterfall of the Net Income variance by P&L line |
+| P&L (DRE) | Matrix of P&L lines with Actual, Budget, Forecast, variances in R$ and %, and colour-coded status; EBITDA and EBIT cards |
+| Branches | Net Revenue, Margin and Net Income by branch; revenue variance and impact on Net Income by branch |
+| Revenue | Gross Revenue and Deductions by group and account; variance by account |
+| Expenses | Costs, operating expenses, financial result, depreciation, other items and income tax by group and account; variance by account |
 
-## Arquitetura
+The report itself is in Portuguese (pt-BR).
+
+## Architecture
 
 ```text
-Databricks (workspace.gold)                Power BI (import)
-  fato_lancamentos  ─┐                      dim_calendario (tabela de datas)
+Excel workbook (Unity Catalog volume)
+  └─► bronze  one Delta table per sheet + _aba_origem         databricks/01_Ingestao_Excel.py
+       └─► silver  typed and validated; 9 ledger tables → 1    databricks/03_Silver.py
+            └─► gold  star schema + comparison views          databricks/04_Gold.py, 05_Validacao_DRE.py
+
+Databricks (workspace.gold)                Power BI (Import, native Databricks connector)
+  fato_lancamentos  ─┐                      dim_calendario (date table)
   fato_orcamento    ─┼─► vw_dre_comparativo ─► dim_filial
-  fato_previsao     ─┘                      dim_conta (linha DRE, grupo, conta)
-  dim_conta, dim_dre, dim_filial            _ConfigCobertura (meses com Realizado)
-                                            _Medidas (87 medidas)
+  fato_previsao     ─┘                      dim_conta (P&L line, group, account)
+  dim_conta, dim_dre, dim_filial            _ConfigCobertura (months with Actuals)
+                                            _Medidas (87 measures)
 ```
 
-- Modelo estrela com relacionamentos de direção única; data automática desligada; medidas implícitas desestimuladas.
-- `_ConfigCobertura` registra, por filial e cenário, os meses cobertos; é a base da regra de período comparável.
+- Star schema with single-direction relationships; auto date/time off; implicit measures discouraged.
+- `_ConfigCobertura` records, per branch and scenario, which months are covered; it drives the comparable-period rule.
 
-### Medidas (pasta `_Medidas`)
+### Measures (`_Medidas` table)
 
-| Pasta | Conteúdo |
+| Folder | Content |
 | --- | --- |
-| DRE\Bases e linhas | Realizado, Orçado e Previsto por linha da DRE |
-| DRE\Comparabilidade | Valores comparáveis, pares filial-mês e status do recorte |
-| DRE\Desvios | Desvio Realizado x Orçado/Previsto em R$ e % |
-| DRE\Desempenho | Impacto no resultado, classificação (Favorável / Em linha / Desfavorável) e cumprimento orçamentário |
-| DRE\Formatação | Cores de classificação (ocultas, usadas em formatação condicional) |
-| DRE\EBITDA e EBIT | EBITDA e EBIT (padrão CVM) com comparáveis, desvios e classificação |
-| Contas | Mesmas métricas por conta contábil |
+| DRE\Bases e linhas | Actual, Budget and Forecast per P&L line |
+| DRE\Comparabilidade | Comparable values, branch-month pairs and filter status |
+| DRE\Desvios | Actual vs Budget / Forecast variance in R$ and % |
+| DRE\Desempenho | Impact on Net Income, status (Favourable / On target / Unfavourable) and budget achievement |
+| DRE\Formatação | Status colours (hidden, used in conditional formatting) |
+| DRE\EBITDA e EBIT | EBITDA and EBIT (Brazilian CVM standard) with comparables, variances and status |
+| Contas | The same metrics per account |
 
-Convenções: receitas positivas e gastos negativos (sinal da DRE); desvio positivo = melhor que a referência; "Em linha" quando |desvio| ≤ R$ 0,01.
+Conventions: revenue positive and costs negative (P&L sign); a positive variance is better than the reference; "On target" when |variance| ≤ R$ 0.01.
 
-## Como abrir
+## Validation
 
-1. Power BI Desktop recente, com suporte a projetos PBIP.
-2. Abrir `DRE Moderno - Databricks2.pbip`.
-3. Para atualizar dados: Página Inicial → Transformar dados → Editar parâmetros, preencher `DatabricksHost` (ex.: `seu-workspace.cloud.databricks.com`) e `DatabricksHttpPath` (caminho HTTP do SQL Warehouse), atualizar e autenticar com as suas credenciais (OAuth ou token pessoal). O repositório não contém credenciais.
+| Test | Result |
+| --- | --- |
+| Base measures × independent SQL (branch × month × 11 lines × 3 scenarios) | 9/9 identical sets |
+| Comparables, variances, impact, status and achievement × SQL (5 groups × 7 filters × 3 lines) | 1,260/1,260 |
+| Regression of the P&L measures after optimisation | 53,300/53,300 cells |
+| Account-level measures × Databricks | 9/9 sets (3,741 cells per scenario) |
+| EBITDA and EBIT × SQL (5 groups × 7 filters) | 665/665 |
 
-## Estrutura
+Control totals (consolidated Actual, full period): Net Revenue R$ 146,417,811.17; Contribution Margin R$ 52,828,995.11; EBITDA R$ 6,475,368.38; EBIT R$ 6,188,060.91; Net Income R$ 5,038,227.39.
+
+## How to open
+
+1. Recent Power BI Desktop with PBIP support.
+2. Open `DRE Moderno - Databricks2.pbip`.
+3. To refresh: Home → Transform data → Edit parameters, set `DatabricksHost` (e.g. `your-workspace.cloud.databricks.com`) and `DatabricksHttpPath` (the SQL Warehouse HTTP path), refresh and sign in with your own credentials (OAuth or personal access token). The repository contains no credentials.
+4. To rebuild the data, import the notebooks in [databricks/](databricks/) into a workspace, upload the source workbook to the volume and run them in order.
+
+## Repository structure
 
 ```text
 DRE Moderno - Databricks2.pbip
-DRE Moderno - Databricks2.SemanticModel/   modelo (TMDL)
-DRE Moderno - Databricks2.Report/          relatório (PBIR)
-docs/                                      planos, validações, evidências e homologação
-PLANS.md                                   fases e status
-AGENTS.md, CLAUDE.md                       regras de trabalho e segurança
+DRE Moderno - Databricks2.SemanticModel/   semantic model (TMDL)
+DRE Moderno - Databricks2.Report/          report (PBIR)
+databricks/                                bronze, silver and gold notebooks
+docs/                                      plans, validations, evidence and sign-off (Portuguese)
+docs/dev-log/                              working rules and phase plan used during development
 ```
 
-## Validação
+## Limitations
 
-| Teste | Resultado |
-| --- | --- |
-| Indicadores base × SQL independente (filial × mês × 11 linhas × 3 cenários) | 9/9 conjuntos idênticos |
-| Comparáveis, desvios, impacto, classificação e cumprimento × SQL (5 grupos × 7 recortes × 3 linhas) | 1.260/1.260 |
-| Regressão das medidas da DRE após otimizações | 53.300/53.300 células |
-| Medidas por conta × Databricks | 9/9 conjuntos (3.741 células por cenário) |
-| EBITDA e EBIT × SQL (5 grupos × 7 recortes) | 665/665 |
+- Fictional teaching data: Actuals until 2023-05; Budget and Forecast until 2023-12.
+- Model culture en-US (number formats defined in the measures).
+- EBITDA and EBIT are not provided by the source; they are DAX measures following the CVM standard: EBITDA = Contribution Margin + Operating Expenses + Other Income and Expenses; EBIT = EBITDA + Depreciation and Amortisation.
+- The Databricks notebooks run interactively; there is no scheduled job or automated refresh.
 
-Controles (Realizado consolidado, período inteiro): Receita Líquida R$ 146.417.811,17; Margem de Contribuição R$ 52.828.995,11; EBITDA R$ 6.475.368,38; EBIT R$ 6.188.060,91; Resultado Líquido R$ 5.038.227,39.
+## How it was built
 
-## Limitações
+I built this project with the help of AI coding assistants for generating TMDL/PBIR code, DAX, SQL and test scripts. I defined the business rules and modelling decisions, and I reviewed and validated the results in Power BI Desktop and Databricks. The working rules given to the assistants and the phase plan are kept in [docs/dev-log/](docs/dev-log/) for transparency.
 
-- Base didática fictícia: Realizado até 2023-05; Orçado e Previsto até 2023-12.
-- Cultura do modelo en-US (formatos numéricos definidos nas medidas).
-- EBITDA e EBIT não vêm calculados da fonte; são medidas DAX pelo padrão de mercado (CVM): EBITDA = Margem de Contribuição + Despesas Operacionais + Outras Receitas e Despesas; EBIT = EBITDA + Depreciação e Amortização.
+## Author
 
-## Licença
+**Isaias Oliveira** · [LinkedIn](https://www.linkedin.com/in/isaias-oliveira-a4086558/)
 
-Código e documentação sob licença [MIT](LICENSE). Dados fictícios (base didática).
+## License
+
+Code and documentation under the [MIT License](LICENSE). Fictional data (teaching dataset).
