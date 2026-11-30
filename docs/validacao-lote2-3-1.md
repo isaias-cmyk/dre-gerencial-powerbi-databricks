@@ -209,7 +209,7 @@ Proposta completa, sem DDL nem criação: [proposta-controle-competencias.md](pr
 
 ## Backup, estrutura e preservação
 
-Snapshot de leitura dos arquivos serializados e documentação: `backups/lote2-3-1-investigacao-20261102-193557/`, 372 arquivos incluídos, cinco .pbi excluídos; backups/.git excluídos. ZIP restaurado isoladamente e hashes dos arquivos incluídos conferidos. SHA-256 do ZIP: `FEC746534CB5ECFBA315E2045C02866E732BD5850A02B8BD3982779CD5C20D25`. [Preparação](evidencias/lote2-3-1-investigacao-20261102-193557/preparacao.json) e [manifesto](../backups/lote2-3-1-investigacao-20261102-193557/manifesto-sha256.json).
+Snapshot de leitura dos arquivos serializados e documentação: `backups/lote2-3-1-investigacao-20261102-193557/`, 372 arquivos incluídos, cinco .pbi excluídos; backups/.git excluídos. ZIP restaurado isoladamente e hashes dos arquivos incluídos conferidos. SHA-256 do ZIP: `FEC746534CB5ECFBA315E2045C02866E732BD5850A02B8BD3982779CD5C20D25`. [Preparação](evidencias/lote2-3-1-investigacao-20261102-193557/preparacao.json) e manifesto (`backups/lote2-3-1-investigacao-20261102-193557/manifesto-sha256.json`, mantido no backup local, fora do repositório).
 
 Como Desktop estava aberto, esse snapshot não inclui alterações possivelmente não salvas em memória/cache; não substitui fechamento e backup atualizado antes de qualquer futura edição. Nenhuma restauração foi aplicada ao projeto original, nem abertura/teste funcional da cópia alegado.
 

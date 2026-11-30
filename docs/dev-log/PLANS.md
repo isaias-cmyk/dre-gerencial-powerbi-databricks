@@ -1,7 +1,7 @@
 ﻿# PLANS.md — DRE Moderno
 
 ## Projeto
-Diretorio: C:\Claude\Power BI
+Diretorio: pasta local do projeto
 Arquivo: DRE Moderno - Databricks2.pbip
 
 ## Objetivo
@@ -24,13 +24,13 @@ Databricks, com Realizado, Orcado e Previsto.
 - [x] Criar CLAUDE.md.
 - [x] Criar AGENTS.md.
 - [x] Criar backup inicial.
-  - Backup fisico: C:\Claude\Backup_DRE_20261103_205156
+  - Backup fisico: pasta local de backup (fora do repositório)
 - [x] Inicializar Git e registrar baseline.
   - Commit inicial: 512c4cc "Baseline DRE Moderno - 41 medidas e 18 relacionamentos" (branch master, 03/11/2026).
 - [x] Validar abertura do PBIP no Desktop.
   - DRE Moderno - Databricks2.pbip aberto no Power BI Desktop sem erros (03/11/2026).
 - [x] Confirmar conexao com MCP Power BI.
-  - MCP powerbi-modeling conectado ao modelo DRE Moderno - Databricks2 (Power BI Desktop, localhost:63404) em 03/11/2026.
+  - MCP powerbi-modeling conectado ao modelo DRE Moderno - Databricks2 (Power BI Desktop, instância local) em 03/11/2026.
   - Inventario validado ao vivo: 16 tabelas, 41 medidas, 18 relacionamentos (17 ativos, 1 inativo); igual ao baseline.
   - Consulta DAX somente leitura executada com sucesso (vw_dre_comparativo 1.404 linhas; dim_calendario 1.095 linhas).
 
