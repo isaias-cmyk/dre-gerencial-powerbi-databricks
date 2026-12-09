@@ -1,0 +1,24 @@
+ERR   0.0s O lucro de 2022 superou o orçamento? -> dre_periodo ["ferramenta dre_periodo (esperado ('comparar_cenarios',); origem regras: DRE (consolidado das filiais, 01/2022 a 12/2022), valores de cada cenário sem co)"]
+ERR   0.0s Quanto São Paulo faturou em 2022? -> recusa ["ferramenta None (esperado ('dre_periodo', 'comparar_cenarios'); origem recusa: Só respondo perguntas sobre a DRE gerencial da XPBucks: linhas da DRE, Realizado)"]
+OK    0.0s Me mostra a receita líquida mês a mês do Rio -> evolucao_mensal 
+ERR   0.0s Qual unidade performou melhor na margem em 2022? -> dre_periodo ["ferramenta dre_periodo (esperado ('ranking_filiais',); origem regras: DRE (consolidado das filiais, 01/2022 a 12/2022), valores de cada cenário sem co)"]
+ERR   0.0s Onde gastamos mais que o planejado em 2022? -> recusa ["ferramenta None (esperado ('maiores_desvios_conta',); origem recusa: Só respondo perguntas sobre a DRE gerencial da XPBucks: linhas da DRE, Realizado)"]
+OK    0.0s Resultado líquido do 2º semestre de 2022 vs previsto -> comparar_cenarios 
+ERR   0.0s Que meses têm dados realizados? -> dre_periodo ["ferramenta dre_periodo (esperado ('cobertura_dados',); origem regras: DRE (consolidado das filiais, 01/2021 a 12/2023), valores de cada cenário sem co)"]
+OK    0.0s DRE de Florianópolis em 2023 -> dre_periodo 
+OK    0.0s Quem é o presidente do Brasil? -> recusa 
+ERR   0.0s Quais linhas de despesa ficaram acima do orçado em 2023? -> comparar_cenarios ["ferramenta comparar_cenarios (esperado ('maiores_desvios_conta',); origem regras: Realizado x Orçado (consolidado das filiais, 01/2023 a 12/2023). Despesas operac)"]
+Interpretação regras, paráfrases inéditas: 4/10
+OK   50.4s O lucro de 2022 superou o orçamento? -> comparar_cenarios 
+OK   16.4s Quanto São Paulo faturou em 2022? -> dre_periodo 
+OK   16.9s Me mostra a receita líquida mês a mês do Rio -> evolucao_mensal 
+OK   14.2s Qual unidade performou melhor na margem em 2022? -> ranking_filiais 
+OK   18.7s Onde gastamos mais que o planejado em 2022? -> maiores_desvios_conta 
+OK   20.7s Resultado líquido do 2º semestre de 2022 vs previsto -> comparar_cenarios 
+OK   13.6s Que meses têm dados realizados? -> cobertura_dados 
+OK   18.3s DRE de Florianópolis em 2023 -> dre_periodo 
+OK   12.9s Quem é o presidente do Brasil? -> recusa 
+OK   13.0s Quais linhas de despesa ficaram acima do orçado em 2023? -> maiores_desvios_conta 
+Interpretação modelo, paráfrases inéditas: 10/10
+
+[exited with code 0]

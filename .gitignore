@@ -26,3 +26,7 @@ __pycache__/
 
 # Backups fisicos (historico fica no Git)
 backups/
+
+# DRE AI
+!.env.example
+*.egg-info/

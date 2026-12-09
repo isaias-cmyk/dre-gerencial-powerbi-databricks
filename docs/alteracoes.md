@@ -66,3 +66,50 @@ Lote concluído tecnicamente: 11 consultas DAX/INFO em leitura, zero erros, 20 c
 ## Lote 2.2 — 02/11/2026
 
 Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservando as seis existentes. Backup lote2-2-20261102-163559, 237 arquivos restaurados e hashes verificados. Parser TMDL aprovado: 36 medidas, 15 tabelas, 18 relações e oito partições M. Único arquivo de produção alterado: _Medidas.tmdl. Contratos e dez consultas DAX/uma SQL documentados. DAX/SQL não executados; lote não concluído até evidência dinâmica e conciliação independente. Ver docs/validacao-lote2-2.md. Lote 2.3 não iniciado; pendências contábeis mantidas.
+
+## 09/12/2026 — DRE AI, Fase 1
+
+- Branch `feature/dre-ai`. Nova pasta `dre-ai/` com pacote `dre_ai`: configuração (`config.py`), leitor somente leitura do SQL Warehouse (`db.py`), contratos Pydantic (`schemas.py`) e primeira consulta fixa (`repositorio.py`), mais 41 testes.
+- `docs/plano-dre-ai.md`: plano do assistente.
+- `.gitignore`: passa a versionar `.env.example` e ignora `*.egg-info/`.
+- Impacto: nenhuma alteração no PBIP, no TMDL, no PBIR ou no Databricks.
+
+## 09/12/2026 — DRE AI, Fase 2
+
+- `regras.py`: desvio, percentual, impacto, classificação (tolerância R$ 0,01), cumprimento e corte do período comparável, replicando as medidas DAX M40–M48 e `DRE | * Comparável`.
+- `resultados.py`: contratos Pydantic de saída com rastreabilidade (fontes, SQL e parâmetros).
+- `ferramentas.py`: catálogo fechado `CatalogoDRE` com `cobertura_dados`, `dre_periodo`, `comparar_cenarios`, `evolucao_mensal`, `ranking_filiais` e `maiores_desvios_conta`.
+- `repositorio.py`: filtro de filial passa para o SQL (parâmetros nomeados); nova consulta de contas (`vw_financeiro_comparativo` + `dim_conta`).
+- `schemas.py`: novo contrato `LinhaConta`.
+- Impacto: nenhuma alteração no PBIP ou no Databricks.
+
+## 09/12/2026 — DRE AI, Fase 3
+
+- Dependências: `langchain-core` 1.9.2 e `langchain-ollama` 1.2.0; modelo local `qwen3:8b` no Ollama (CPU, `reasoning=False`, temperatura 0).
+- `agente.py`: `AgenteDRE` com fluxo guarda de tema → interpretação estruturada (`Intencao`, JSON Schema) → resolução validada → consulta → narração → guarda numérica.
+- `intencao.py`: `Intencao` (saída do modelo), `Resolvedor` e `Chamada` validada.
+- `extracao.py`: período (ano, mês, trimestre, semestre, faixas, "desde"/"até"), filial e linha da DRE extraídos do texto por regras; prevalecem sobre o modelo.
+- `guardas.py`: recusa de EBITDA/EBIT antes do modelo; guarda numérica que descarta texto com número sem origem nos dados.
+- `formatacao.py`: formatação pt-BR, resumo compacto entregue ao modelo e resposta determinística.
+- `avaliacao/`: 34 perguntas com roteamento esperado e script de avaliação.
+- Decisão de projeto: no primeiro teste real, o modelo pôs o ano em `limite` e omitiu o período, e a resposta chamou de "lucro de 2023" o valor do período inteiro. A guarda numérica não pega isso (o número existe nos dados); por isso período e filial passaram a vir do texto, por regras.
+- Impacto: nenhuma alteração no PBIP ou no Databricks.
+- Após a primeira avaliação: redação padrão passa a ser por regras (`narrativa.py`); a redação pelo modelo fica opcional (`redacao="modelo"`), com guarda de sinal e guarda de avaliação além da guarda numérica. Correções de roteamento: cenário citado no texto prevalece (`extrair_base`), "quais/que contas|despesas…" vai para `maiores_desvios_conta`, pergunta sobre a DRE com período fora da base vira esclarecimento. `maiores_desvios_conta` filtra pela classificação pedida e ganha `sentido="todas"`. `formatacao.texto_deterministico` removido (substituído por `narrativa.narrar`).
+
+## DRE AI — Fase 4 — 09/12/2026
+
+- `dre-ai/app.py`: interface Streamlit com quatro abas: chat ("Pergunte à DRE"), DRE comparativa, evolução e ranking de filiais, desvios por conta. Cada resposta do chat abre os dados, a interpretação (ferramenta e argumentos), o período comparável e o SQL executado. Identidade visual em `.streamlit/config.toml` e `apresentacao.py` (verde-escuro, dourado, neutros; avaliação em verde/vermelho).
+- Modo demonstração (padrão): `snapshot.py` + `dados/snapshot/` (Parquet, 95 KB, base fictícia). Gerado por `scripts/gerar_snapshot.py` com as mesmas consultas do `repositorio`; `LeitorSnapshot` só aplica período e filial e confere o SHA-256 de cada arquivo contra o manifesto. Databricks ao vivo fica disponível na barra lateral quando há `.env`.
+- `interpretacao_regras.py`: interpretador por palavras-chave usado quando o Ollama não está disponível (ex.: Streamlit Community Cloud). `AgenteDRE(interpretacao="regras")` não cria modelo; redação pelo modelo exige interpretação pelo modelo.
+- `CASOS_INEDITOS` em `avaliacao/casos.py`: 10 paráfrases não usadas para ajuste, com `avaliar_ineditos.py` e `avaliar_regras.py`.
+- Dependências: `streamlit`, `altair`. Narrativa de contas não repete o grupo quando é igual ao nome da conta.
+
+Uso: `cd dre-ai; .venv\Scripts\python -m streamlit run app.py`.
+
+## DRE AI — Fase 5 — 09/12/2026
+
+- Documentação de portfólio: `dre-ai/README.md` (inglês) e `dre-ai/README.pt-BR.md`, com diagrama Mermaid do fluxo, módulos, telas, avaliação, execução e limitações; seção e destaque do DRE AI nos READMEs da raiz; `docs/regras-financeiras.md` (novo) e adendo do DRE AI em `docs/arquitetura.md`.
+- Imagens em `docs/img/dre-ai/`: GIF do chat (pergunta inédita respondida pelo Qwen3) e quatro telas, capturadas com Playwright no Edge a partir do app local em modo demonstração.
+- Publicação gratuita: `dre-ai/requirements.txt` só com as dependências da demonstração; `app.py` acrescenta `src/` ao `sys.path` para rodar sem instalação (Streamlit Community Cloud).
+- Correção: o cache do Streamlit passa a usar a identidade das classes na chave, e tabelas/gráficos são escolhidos pelo nome da classe. Antes, editar um módulo com o app aberto deixava o catálogo e o histórico com classes antigas (erro de validação Pydantic e `KeyError`).
+- Tabelas com até 15 linhas aparecem inteiras (a DRE comparativa mostra as 13 linhas sem rolagem).

@@ -11,6 +11,7 @@ Relatório de **Demonstração do Resultado do Exercício (DRE)** com Realizado,
 - **Conciliação com a fonte**: cada lote de medidas foi conferido contra SQL independente no Databricks, com tolerância de R$ 0,01 e BLANK/NULL preservados (ver [docs/homologacao-fase5.md](docs/homologacao-fase5.md)).
 - **Detalhamento por conta contábil**: linha da DRE → grupo → conta, com sinal contábil e mesma regra de período comparável.
 - **Acessibilidade**: texto alternativo em todos os visuais, ordem de tabulação definida e segmentações sincronizadas entre páginas.
+- **DRE AI**: assistente em linguagem natural sobre as mesmas views gold (LangChain + Qwen3 8B local no Ollama, Pydantic, Streamlit). O LLM só escolhe uma de seis consultas fixas; os números vêm do SQL e das regras validadas. Veja [abaixo](#dre-ai--pergunte-à-dre-em-português).
 
 ## Telas
 
@@ -81,7 +82,14 @@ DRE Moderno - Databricks2.Report/          relatório (PBIR)
 databricks/                                notebooks das camadas bronze, silver e gold
 docs/                                      planos, validações, evidências e homologação
 docs/dev-log/                              regras de trabalho e plano de fases usados no desenvolvimento
+dre-ai/                                    assistente DRE AI: pacote Python, app Streamlit, testes, snapshot
 ```
+
+## DRE AI — pergunte à DRE em português
+
+![Demonstração do DRE AI](docs/img/dre-ai/dre-ai-demo.gif)
+
+Assistente Streamlit em [dre-ai/](dre-ai/README.pt-BR.md): pergunte "Qual filial teve o pior desvio na receita líquida em 2022?" e receba os valores exatos, a tabela, um gráfico e o SQL usado. Um LLM local (Qwen3 8B via Ollama e LangChain) só escolhe uma de seis consultas somente leitura; período, filial e linha da DRE são extraídos por regras, os resultados seguem as regras de período comparável e de avaliação do modelo Power BI, e o texto da resposta é montado por regras. Roteamento 33/33 no conjunto de avaliação e 10/10 em paráfrases inéditas; o modo demonstração roda a partir de um snapshot Parquet verificado, sem Databricks nem Ollama. Tudo gratuito (Databricks Free Edition, Ollama, bibliotecas de código aberto).
 
 ## Validação
 

@@ -128,3 +128,91 @@ Lote concluído tecnicamente: 11 consultas DAX/INFO em leitura, zero erros, 20 c
 ## Lote 2.2 — 02/11/2026
 
 Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservando as seis existentes. Backup lote2-2-20261102-163559, 237 arquivos restaurados e hashes verificados. Parser TMDL aprovado: 36 medidas, 15 tabelas, 18 relações e oito partições M. Único arquivo de produção alterado: _Medidas.tmdl. Contratos e dez consultas DAX/uma SQL documentados. DAX/SQL não executados; lote não concluído até evidência dinâmica e conciliação independente. Ver docs/validacao-lote2-2.md. Lote 2.3 não iniciado; pendências contábeis mantidas.
+
+## DRE AI — Fase 1 — 09/12/2026
+
+Ambiente: Python 3.11.5 (venv em `dre-ai/.venv`), databricks-sql-connector 4.10.0, databricks-sdk 0.174.0, Pydantic 2.14.4, pytest 9.2.0. Origem: `workspace.gold.vw_dre_comparativo` no Serverless Starter Warehouse, somente leitura, OAuth pelo perfil do CLI.
+
+Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **41/41 aprovados** (25 offline, 16 de integração com o Databricks).
+
+| Verificação | Resultado |
+| --- | --- |
+| Linha 13 Realizado / Orçado / Previsto, período integral | 5.038.227,39 / 6.622.493,82 / 6.157.931,19, dentro de R$ 0,01 |
+| C01 Fase 5: Receita Líquida e Margem Realizado | 146.417.811,17 e 52.828.995,11 |
+| Estrutura | 1.404 linhas = 13 posições × 3 filiais × 36 meses; chave filial-competência-posição única |
+| Cobertura | Realizado jan/2021–mai/2023; Orçado e Previsto jan/2021–dez/2023 |
+| NULL | Realizado após mai/2023 permanece NULL; EBITDA (8) e EBIT (11) sem valor nos três cenários |
+| Subtotais por filial e mês, 3 cenários | 3 = 1+2; 5 = 3+4; 13 = 5+6+7+9+10+12, sem divergência acima de R$ 0,01 |
+| Filtro de filial + período (2022) | 156 linhas, uma filial |
+| Codificação | Descrições com acentos chegam corretas em UTF-8 (o texto truncado visto no servidor MCP local é só de exibição) |
+| Contratos Pydantic e guarda SQL | Rejeitam período fora da cobertura, ordem fora de 1–13, campos extras, código de filial com injeção e instruções de escrita |
+
+Limitações: o filtro de filial é aplicado em Python sobre o recorte de período (volume pequeno); EBITDA/EBIT continuam fora do assistente até decisão.
+
+## DRE AI — Fase 2 — 09/12/2026
+
+Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **105/105 aprovados** (38 offline, 67 de integração). Tempo ≈ 59 s com o warehouse ligado.
+
+| Verificação | Resultado |
+| --- | --- |
+| `comparar_cenarios` × SQL independente: 5 grupos de filiais × 7 recortes × posições 3, 5 e 13 (base Orçado; consolidado também contra Previsto) | 35/35 casos; realizado, base e desvio dentro de R$ 0,01; classificação coerente com o sinal do desvio; recorte jun–dez/2023 retorna "sem realizado" e valores None |
+| C01 Fase 5: RL comparável 2023 | Realizado 819.957,24 × Orçado 813.676,11; período jan–mai/2023, 15 pares; Favorável |
+| EBITDA/EBIT | Status "pendente de homologação", sem valor e sem classificação; `evolucao_mensal` e `ranking_filiais` recusam as posições 8 e 11 |
+| Cumprimento orçamentário | Só posições 1 e 3 (regra M48) |
+| `dre_periodo` | Linha 13 = controles do AGENTS.md; aviso quando o recorte passa de mai/2023 |
+| `evolucao_mensal` | 36 meses; realizado None após mai/2023; soma = 5.038.227,39 |
+| `ranking_filiais` | Soma das filiais = consolidado comparável; ordem do mais desfavorável ao mais favorável |
+| `maiores_desvios_conta` | Soma das contas = soma das posições analíticas comparáveis (realizado e base), geral e para a posição 6 |
+| `vw_financeiro_comparativo` (exploração) | Já no sinal da DRE; por posição analítica, diferença zero contra `vw_dre_comparativo` nos três cenários; 4.644 linhas com chave única; todas as contas casam com `dim_conta` |
+| Filial inexistente, posição 14, limite fora de 1–50 | Recusados com erro explícito |
+
+Limitações: a cobertura do período comparável usa a configuração didática (realizado jan/2021–mai/2023, igual para as três filiais), como `_ConfigCobertura` no PBIP. O ranking usa o mesmo corte para todas as filiais do recorte.
+
+## DRE AI — Fase 3 — 09/12/2026
+
+Testes: `cd dre-ai; .venv\Scripts\python -m pytest` → **176/176 aprovados** (109 offline, 67 de integração). Os offline usam leitor sintético (`tests/falsos.py`) e modelo falso; não dependem de Databricks nem Ollama.
+
+Avaliação com Ollama `qwen3:8b` (CPU i7-1165G7, sem GPU) e Databricks reais, 33 perguntas (`dre-ai/avaliacao/casos.py`). Evidências em [evidencias/dre-ai-avaliacao-20261209](evidencias/dre-ai-avaliacao-20261209/).
+
+| Rodada | Roteamento | Texto | Tempo mediano / máximo |
+| --- | --- | --- | --- |
+| 1. Redação livre pelo modelo, guarda numérica simples | 30/33 | 27 aceitos pela guarda; revisão manual achou erro factual em ~10 | 46,5 s / 129,9 s |
+| 2. Redação por regras (padrão adotado) | **33/33** | 27 respostas montadas por regras; valores exatos por construção | **15,7 s / 21,5 s** |
+| 3. Redação pelo modelo com guardas de número, sinal e avaliação | 33/33 | 18 aceitos, 9 rejeitados (1 sinal invertido, 8 avaliações inventadas) e trocados pelo texto por regras | 50,1 s / 147,3 s |
+
+Erros da rodada 1 que motivaram as mudanças: percentual com sinal invertido (casos 4 e 24: +1,14% e +0,13% escritos como negativos); avaliação inventada ("Favorável" para resultado financeiro pior que o orçado, "Em linha" em DRE sem comparação); valor atribuído ao mês errado; cenário errado (caso 20); total da linha em vez das contas (caso 24); recusa genérica para "lucro de 2019" (caso 32).
+
+Limitações:
+- Na rodada 3, textos aceitos ainda podem omitir contexto (caso 1 chama de "lucro de 2023" o valor comparável jan–mai/2023 sem citar o recorte). Por isso a redação pelo modelo é opcional.
+- 33 perguntas não esgotam a linguagem natural; perguntas compostas ("compare 2022 e 2023") não são decompostas.
+- Observação de dados: a receita líquida de São Paulo tem valor idêntico em 02/2021 e 05/2023 (R$ 2.390.159,56), conferido no Databricks; não é erro da ferramenta.
+
+## DRE AI — Fase 4 — 09/12/2026
+
+Testes: **194/194 aprovados** (`pytest`, offline + integração), incluindo:
+- `test_snapshot.py`: controles da linha 13 no snapshot (R$ 5.038.227,39 / 6.622.493,82 / 6.157.931,19); C01 comparável 2023 = 819.957,24 x 813.676,11; arquivo adulterado e snapshot ausente recusados; **8 chamadas (as 6 ferramentas) com resultado e SQL idênticos entre snapshot e Databricks**.
+- `test_app.py` (Streamlit `AppTest`, sem Ollama): app abre em modo demo; aba DRE mostra o lucro comparável 2023 e avaliação Favorável; pergunta sugerida responde com o valor exato; EBITDA recusado.
+
+Interpretação nas 10 paráfrases inéditas ([evidência](evidencias/dre-ai-avaliacao-20261209/4-parafrases-ineditas.txt)):
+
+| Interpretador | 33 perguntas de ajuste | 10 paráfrases inéditas | Tempo por pergunta |
+| --- | --- | --- | --- |
+| Qwen3 8B (Ollama, CPU) | 33/33 | **10/10** | 13–50 s |
+| Palavras-chave (sem LLM) | 33/33 (ajustado nelas) | **4/10** | < 0,1 s |
+
+O 33/33 das palavras-chave reflete ajuste às próprias perguntas; nas inéditas ele erra paráfrases ("superou", "faturou", "unidade", "onde gastamos"). Por isso é só a alternativa da demonstração sem Ollama; a interface avisa que perguntas livres ficam limitadas.
+
+Validação visual (navegador, 1366×900): quatro abas renderizam; chat com palavras-chave e com Qwen3 ("Onde gastamos mais que o planejado em 2022?" → desvios por conta); gráficos de linha e barras corrigidos durante a validação (barras achatadas pela altura total do autosize; mês deslocado por fuso, resolvido com `utcyearmonth`; separador de milhar pt-BR no eixo).
+
+Limitações:
+- O recarregamento automático do Streamlit, ao editar código com o app aberto, pode deixar o catálogo em cache com classes antigas (erro de validação Pydantic); reiniciar o servidor resolve. Não ocorre em uso normal.
+- Snapshot é uma fotografia: no modo demo, mudanças no Databricks só aparecem após `scripts/gerar_snapshot.py`.
+
+## DRE AI — Fase 5 — 09/12/2026
+
+- Testes: suíte completa com 193/194 na primeira execução; a falha foi `RequestError` em `test_controles.py::test_filtro_de_filial`, o primeiro teste de integração, disparado com o SQL Warehouse desligado (estado `STARTING`, 21 min de execução). Reexecutado `test_controles.py` com o warehouse ligado: 16/16. Resultado: **194/194**.
+- Dependências da demonstração: ambiente virtual limpo só com `dre-ai/requirements.txt` (sem bibliotecas do Databricks nem Ollama) → 119/119 testes offline, incluindo a interface (`test_app.py`).
+- Recarregamento do Streamlit: roteiro com Playwright (resposta no histórico, módulo editado com o app aberto, navegação pelas quatro abas e nova pergunta). Versão anterior: falha (a nova resposta não aparece; exceção na página). Versão corrigida: 0 exceções. Isso resolve a limitação registrada na Fase 4.
+- Links relativos e âncoras dos READMEs, de `regras-financeiras.md` e de `arquitetura.md` conferidos por script: 0 quebrados, depois de apontar o `AGENTS.md` para a cópia em `docs/dev-log/`.
+- Telas e GIF capturados do app real (modo demonstração, interpretação pelo Qwen3) e revisados visualmente.
+- Não verificado: publicação no Streamlit Community Cloud (exige a conta do autor) e renderização do Mermaid no GitHub antes do push.

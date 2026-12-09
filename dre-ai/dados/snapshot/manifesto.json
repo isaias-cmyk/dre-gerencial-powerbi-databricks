@@ -1,0 +1,29 @@
+{
+  "gerado_em": "2026-12-09T17:39:15",
+  "origem": [
+    "workspace.gold.vw_dre_comparativo",
+    "workspace.gold.vw_financeiro_comparativo",
+    "workspace.gold.dim_conta",
+    "workspace.gold.dim_filial"
+  ],
+  "linhas": {
+    "linhas_dre": 1404,
+    "contas": 4644,
+    "filiais": 3
+  },
+  "controle_linha_13": {
+    "realizado": "5038227.39",
+    "orcado": "6622493.82",
+    "previsto": "6157931.19"
+  },
+  "sha256": {
+    "linhas_dre": "dcf029c26596169cd710163960a1dbb9cc8728b110279dd7f0238760c02a2b09",
+    "contas": "c6ab78ca020395621cbcc50053fd073df9207b64ea7b88bf8cd2ddab03be7cfe",
+    "filiais": "018f17406150254373f63ebbd39a78c71b77b403157d55e8398c67a228ccaf61"
+  },
+  "consultas": {
+    "linhas_dre": "SELECT cod_filial, filial, competencia, ano, ordem_dre, descricao_dre,\n       subtotal, realizado, orcado, previsto\nFROM workspace.gold.vw_dre_comparativo\nWHERE competencia BETWEEN :inicio AND :fim\nORDER BY cod_filial, competencia, ordem_dre",
+    "contas": "WITH posicoes AS (\n  SELECT DISTINCT ordem_dre, descricao_dre FROM workspace.gold.vw_dre_comparativo\n)\nSELECT f.cod_filial,\n       f.competencia,\n       substring(f.planocontas_id, 4) AS conta_codigo,\n       c.descricaon2 AS conta,\n       c.descricaon1 AS grupo,\n       p.ordem_dre,\n       p.descricao_dre,\n       f.realizado,\n       f.orcado,\n       f.previsto\nFROM workspace.gold.vw_financeiro_comparativo f\nJOIN workspace.gold.dim_conta c\n  ON c.id_conta = f.planocontas_id AND c.cod_filial = f.cod_filial\nJOIN posicoes p\n  ON p.ordem_dre = CAST(split(f.mascaradre_id, '[.]')[1] AS INT)\nWHERE f.competencia BETWEEN :inicio AND :fim\nORDER BY f.cod_filial, f.competencia, conta_codigo",
+    "filiais": "SELECT cod_filial, filial FROM workspace.gold.dim_filial ORDER BY cod_filial"
+  }
+}
