@@ -126,3 +126,17 @@ def test_esclarecimento_sem_texto_tecnico():
     r = _agente(Intencao(ferramenta="dre_periodo")).responder("Qual o lucro de 2019?")
     assert r.origem_texto == "esclarecimento"
     assert r.texto == "competência 01/2019 fora do período disponível (01/2021 a 12/2023)."
+
+
+def test_interpretacao_por_regras_sem_modelo():
+    agente = AgenteDRE(CatalogoDRE(LeitorFalso()), interpretacao="regras")
+    assert agente.modelo is None
+    r = agente.responder("Como ficou o lucro de 2023 contra o orçamento?")
+    assert (r.ferramenta, r.origem_texto) == ("comparar_cenarios", "regras")
+    assert "R$ 2.320,00" in r.texto
+    assert agente.responder("Escreva um poema sobre contabilidade").origem_texto == "recusa"
+
+
+def test_redacao_modelo_exige_interpretacao_modelo():
+    with pytest.raises(ValueError):
+        AgenteDRE(CatalogoDRE(LeitorFalso()), interpretacao="regras", redacao="modelo")

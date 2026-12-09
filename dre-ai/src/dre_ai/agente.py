@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from .ferramentas import CatalogoDRE, FilialInexistente, PosicaoInvalida
 from .extracao import extrair_posicao
 from .formatacao import resumir
+from .interpretacao_regras import InterpretadorRegras
 from .narrativa import narrar
 from .guardas import MENSAGEM_EBITDA, avaliacoes_sem_origem, numeros_sem_origem, tema_bloqueado
 from .intencao import Chamada, Intencao, IntencaoInvalida, Resolvedor
@@ -92,12 +93,16 @@ class AgenteDRE:
         modelo: BaseChatModel | None = None,
         *,
         redacao: Literal["regras", "modelo"] = "regras",
+        interpretacao: Literal["modelo", "regras"] = "modelo",
     ) -> None:
         """`redacao="regras"` (padrão): texto montado por regras, valores exatos.
         `redacao="modelo"`: o modelo redige; guardas de número, sinal e avaliação
         descartam o texto e voltam às regras se algo não tiver origem nos dados."""
+        if interpretacao == "regras" and redacao == "modelo":
+            raise ValueError("redação pelo modelo exige interpretação pelo modelo")
         self.catalogo = catalogo
-        self.modelo = modelo or criar_modelo()
+        self.interpretacao = interpretacao
+        self.modelo = modelo or (criar_modelo() if interpretacao == "modelo" else None)
         self.redacao = redacao
         cobertura = catalogo.cobertura_dados()
         self.resolvedor = Resolvedor({f.cod_filial: f.filial for f in cobertura.filiais})
@@ -109,7 +114,7 @@ class AgenteDRE:
                 for p in cobertura.posicoes
             ),
         )
-        self._interpretador: Any = None
+        self._interpretador: Any = InterpretadorRegras() if interpretacao == "regras" else None
 
     # ------------------------------------------------------------------------
     def interpretar(self, pergunta: str) -> Intencao:

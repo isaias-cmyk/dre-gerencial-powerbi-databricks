@@ -186,3 +186,24 @@ Limitações:
 - Na rodada 3, textos aceitos ainda podem omitir contexto (caso 1 chama de "lucro de 2023" o valor comparável jan–mai/2023 sem citar o recorte). Por isso a redação pelo modelo é opcional.
 - 33 perguntas não esgotam a linguagem natural; perguntas compostas ("compare 2022 e 2023") não são decompostas.
 - Observação de dados: a receita líquida de São Paulo tem valor idêntico em 02/2021 e 05/2023 (R$ 2.390.159,56), conferido no Databricks; não é erro da ferramenta.
+
+## DRE AI — Fase 4 — 09/12/2026
+
+Testes: **194/194 aprovados** (`pytest`, offline + integração), incluindo:
+- `test_snapshot.py`: controles da linha 13 no snapshot (R$ 5.038.227,39 / 6.622.493,82 / 6.157.931,19); C01 comparável 2023 = 819.957,24 x 813.676,11; arquivo adulterado e snapshot ausente recusados; **8 chamadas (as 6 ferramentas) com resultado e SQL idênticos entre snapshot e Databricks**.
+- `test_app.py` (Streamlit `AppTest`, sem Ollama): app abre em modo demo; aba DRE mostra o lucro comparável 2023 e avaliação Favorável; pergunta sugerida responde com o valor exato; EBITDA recusado.
+
+Interpretação nas 10 paráfrases inéditas ([evidência](evidencias/dre-ai-avaliacao-20261209/4-parafrases-ineditas.txt)):
+
+| Interpretador | 33 perguntas de ajuste | 10 paráfrases inéditas | Tempo por pergunta |
+| --- | --- | --- | --- |
+| Qwen3 8B (Ollama, CPU) | 33/33 | **10/10** | 13–50 s |
+| Palavras-chave (sem LLM) | 33/33 (ajustado nelas) | **4/10** | < 0,1 s |
+
+O 33/33 das palavras-chave reflete ajuste às próprias perguntas; nas inéditas ele erra paráfrases ("superou", "faturou", "unidade", "onde gastamos"). Por isso é só a alternativa da demonstração sem Ollama; a interface avisa que perguntas livres ficam limitadas.
+
+Validação visual (navegador, 1366×900): quatro abas renderizam; chat com palavras-chave e com Qwen3 ("Onde gastamos mais que o planejado em 2022?" → desvios por conta); gráficos de linha e barras corrigidos durante a validação (barras achatadas pela altura total do autosize; mês deslocado por fuso, resolvido com `utcyearmonth`; separador de milhar pt-BR no eixo).
+
+Limitações:
+- O recarregamento automático do Streamlit, ao editar código com o app aberto, pode deixar o catálogo em cache com classes antigas (erro de validação Pydantic); reiniciar o servidor resolve. Não ocorre em uso normal.
+- Snapshot é uma fotografia: no modo demo, mudanças no Databricks só aparecem após `scripts/gerar_snapshot.py`.

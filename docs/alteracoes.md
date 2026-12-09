@@ -95,3 +95,13 @@ Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservan
 - Decisão de projeto: no primeiro teste real, o modelo pôs o ano em `limite` e omitiu o período, e a resposta chamou de "lucro de 2023" o valor do período inteiro. A guarda numérica não pega isso (o número existe nos dados); por isso período e filial passaram a vir do texto, por regras.
 - Impacto: nenhuma alteração no PBIP ou no Databricks.
 - Após a primeira avaliação: redação padrão passa a ser por regras (`narrativa.py`); a redação pelo modelo fica opcional (`redacao="modelo"`), com guarda de sinal e guarda de avaliação além da guarda numérica. Correções de roteamento: cenário citado no texto prevalece (`extrair_base`), "quais/que contas|despesas…" vai para `maiores_desvios_conta`, pergunta sobre a DRE com período fora da base vira esclarecimento. `maiores_desvios_conta` filtra pela classificação pedida e ganha `sentido="todas"`. `formatacao.texto_deterministico` removido (substituído por `narrativa.narrar`).
+
+## DRE AI — Fase 4 — 09/12/2026
+
+- `dre-ai/app.py`: interface Streamlit com quatro abas: chat ("Pergunte à DRE"), DRE comparativa, evolução e ranking de filiais, desvios por conta. Cada resposta do chat abre os dados, a interpretação (ferramenta e argumentos), o período comparável e o SQL executado. Identidade visual em `.streamlit/config.toml` e `apresentacao.py` (verde-escuro, dourado, neutros; avaliação em verde/vermelho).
+- Modo demonstração (padrão): `snapshot.py` + `dados/snapshot/` (Parquet, 95 KB, base fictícia). Gerado por `scripts/gerar_snapshot.py` com as mesmas consultas do `repositorio`; `LeitorSnapshot` só aplica período e filial e confere o SHA-256 de cada arquivo contra o manifesto. Databricks ao vivo fica disponível na barra lateral quando há `.env`.
+- `interpretacao_regras.py`: interpretador por palavras-chave usado quando o Ollama não está disponível (ex.: Streamlit Community Cloud). `AgenteDRE(interpretacao="regras")` não cria modelo; redação pelo modelo exige interpretação pelo modelo.
+- `CASOS_INEDITOS` em `avaliacao/casos.py`: 10 paráfrases não usadas para ajuste, com `avaliar_ineditos.py` e `avaliar_regras.py`.
+- Dependências: `streamlit`, `altair`. Narrativa de contas não repete o grupo quando é igual ao nome da conta.
+
+Uso: `cd dre-ai; .venv\Scripts\python -m streamlit run app.py`.

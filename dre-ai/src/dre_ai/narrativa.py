@@ -150,7 +150,7 @@ def _contas(r: ResultadoDesviosConta, nomes: dict[str, str]) -> str:
     if not r.contas:
         return f"{cabeca} Nenhuma conta com desvio {tipo} acima de R$ 0,01."
     itens = [
-        f"{i}) {c.conta} ({c.grupo}): {brl(c.desvio_rs)} ({pct(c.desvio_pct)})"
+        f"{i}) {c.conta}{'' if c.grupo == c.conta else f' ({c.grupo})'}: {brl(c.desvio_rs)} ({pct(c.desvio_pct)})"
         for i, c in enumerate(r.contas, 1)
     ]
     texto = f"{cabeca} " + "; ".join(itens) + "."
