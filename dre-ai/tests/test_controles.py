@@ -38,7 +38,7 @@ COMPOSICAO_SUBTOTAIS = {
 @pytest.fixture(scope="module")
 def linhas():
     with LeitorDatabricks() as leitor:
-        yield carregar_linhas_dre(leitor, Filtros())
+        yield carregar_linhas_dre(leitor, Filtros())[0]
 
 
 def _soma(linhas, ordem, cenario):
@@ -112,7 +112,7 @@ def test_subtotais_coerentes_por_filial_e_mes(linhas, cenario):
 def test_filtro_de_filial(linhas):
     filial = sorted({l.cod_filial for l in linhas})[0]
     with LeitorDatabricks() as leitor:
-        recorte = carregar_linhas_dre(
+        recorte, _ = carregar_linhas_dre(
             leitor, Filtros(inicio=date(2022, 1, 1), fim=date(2022, 12, 1),
                             filiais=(filial,)),
         )

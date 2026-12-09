@@ -73,3 +73,12 @@ Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservan
 - `docs/plano-dre-ai.md`: plano do assistente.
 - `.gitignore`: passa a versionar `.env.example` e ignora `*.egg-info/`.
 - Impacto: nenhuma alteração no PBIP, no TMDL, no PBIR ou no Databricks.
+
+## 09/12/2026 — DRE AI, Fase 2
+
+- `regras.py`: desvio, percentual, impacto, classificação (tolerância R$ 0,01), cumprimento e corte do período comparável, replicando as medidas DAX M40–M48 e `DRE | * Comparável`.
+- `resultados.py`: contratos Pydantic de saída com rastreabilidade (fontes, SQL e parâmetros).
+- `ferramentas.py`: catálogo fechado `CatalogoDRE` com `cobertura_dados`, `dre_periodo`, `comparar_cenarios`, `evolucao_mensal`, `ranking_filiais` e `maiores_desvios_conta`.
+- `repositorio.py`: filtro de filial passa para o SQL (parâmetros nomeados); nova consulta de contas (`vw_financeiro_comparativo` + `dim_conta`).
+- `schemas.py`: novo contrato `LinhaConta`.
+- Impacto: nenhuma alteração no PBIP ou no Databricks.

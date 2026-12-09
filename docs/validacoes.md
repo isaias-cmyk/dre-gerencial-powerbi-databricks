@@ -148,3 +148,22 @@ Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **41/41 aprovad
 | Contratos Pydantic e guarda SQL | Rejeitam período fora da cobertura, ordem fora de 1–13, campos extras, código de filial com injeção e instruções de escrita |
 
 Limitações: o filtro de filial é aplicado em Python sobre o recorte de período (volume pequeno); EBITDA/EBIT continuam fora do assistente até decisão.
+
+## DRE AI — Fase 2 — 09/12/2026
+
+Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **105/105 aprovados** (38 offline, 67 de integração). Tempo ≈ 59 s com o warehouse ligado.
+
+| Verificação | Resultado |
+| --- | --- |
+| `comparar_cenarios` × SQL independente: 5 grupos de filiais × 7 recortes × posições 3, 5 e 13 (base Orçado; consolidado também contra Previsto) | 35/35 casos; realizado, base e desvio dentro de R$ 0,01; classificação coerente com o sinal do desvio; recorte jun–dez/2023 retorna "sem realizado" e valores None |
+| C01 Fase 5: RL comparável 2023 | Realizado 819.957,24 × Orçado 813.676,11; período jan–mai/2023, 15 pares; Favorável |
+| EBITDA/EBIT | Status "pendente de homologação", sem valor e sem classificação; `evolucao_mensal` e `ranking_filiais` recusam as posições 8 e 11 |
+| Cumprimento orçamentário | Só posições 1 e 3 (regra M48) |
+| `dre_periodo` | Linha 13 = controles do AGENTS.md; aviso quando o recorte passa de mai/2023 |
+| `evolucao_mensal` | 36 meses; realizado None após mai/2023; soma = 5.038.227,39 |
+| `ranking_filiais` | Soma das filiais = consolidado comparável; ordem do mais desfavorável ao mais favorável |
+| `maiores_desvios_conta` | Soma das contas = soma das posições analíticas comparáveis (realizado e base), geral e para a posição 6 |
+| `vw_financeiro_comparativo` (exploração) | Já no sinal da DRE; por posição analítica, diferença zero contra `vw_dre_comparativo` nos três cenários; 4.644 linhas com chave única; todas as contas casam com `dim_conta` |
+| Filial inexistente, posição 14, limite fora de 1–50 | Recusados com erro explícito |
+
+Limitações: a cobertura do período comparável usa a configuração didática (realizado jan/2021–mai/2023, igual para as três filiais), como `_ConfigCobertura` no PBIP. O ranking usa o mesmo corte para todas as filiais do recorte.

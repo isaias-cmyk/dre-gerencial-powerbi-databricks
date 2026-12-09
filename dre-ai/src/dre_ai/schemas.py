@@ -82,6 +82,44 @@ class Filtros(BaseModel):
         return self
 
 
+def _validar_periodos(competencia: date, valores: dict[Cenario, Decimal | None]) -> None:
+    if competencia.day != 1:
+        raise ValueError("competência deve ser o primeiro dia do mês")
+    for cenario, (ini, fim) in PERIODOS.items():
+        if valores[cenario] is not None and not ini <= competencia <= fim:
+            raise ValueError(
+                f"{cenario.value} preenchido fora do período do cenário "
+                f"({competencia:%m/%Y})"
+            )
+
+
+class LinhaConta(BaseModel):
+    """Uma conta analítica por filial e competência (vw_financeiro_comparativo)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cod_filial: str
+    competencia: date
+    conta_codigo: str
+    conta: str
+    grupo: str
+    ordem_dre: int = Field(ge=1, le=13)
+    descricao_dre: str
+    realizado: Decimal | None
+    orcado: Decimal | None
+    previsto: Decimal | None
+
+    def valor(self, cenario: Cenario) -> Decimal | None:
+        return getattr(self, cenario.value)
+
+    @model_validator(mode="after")
+    def _regras(self) -> "LinhaConta":
+        _validar_periodos(self.competencia, {c: self.valor(c) for c in Cenario})
+        if self.ordem_dre in LINHAS_PENDENTES_HOMOLOGACAO:
+            raise ValueError("conta analítica não pode apontar para EBITDA/EBIT")
+        return self
+
+
 class LinhaDRE(BaseModel):
     """Uma posição da DRE para uma filial e competência, como vem da view."""
 
@@ -107,17 +145,9 @@ class LinhaDRE(BaseModel):
 
     @model_validator(mode="after")
     def _regras(self) -> "LinhaDRE":
-        if self.competencia.day != 1:
-            raise ValueError("competência deve ser o primeiro dia do mês")
+        _validar_periodos(self.competencia, {c: self.valor(c) for c in Cenario})
         if self.ano != self.competencia.year:
             raise ValueError("ano diverge da competência")
-        for cenario, (ini, fim) in PERIODOS.items():
-            valor = self.valor(cenario)
-            if valor is not None and not ini <= self.competencia <= fim:
-                raise ValueError(
-                    f"{cenario.value} preenchido fora do período do cenário "
-                    f"({self.competencia:%m/%Y})"
-                )
         if self.pendente_homologacao and any(
             self.valor(c) is not None for c in Cenario
         ):
