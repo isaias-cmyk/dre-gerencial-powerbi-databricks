@@ -10,6 +10,8 @@ Tudo é gratuito: Databricks Free Edition, Ollama local, bibliotecas Python de c
 
 ![Demonstração do DRE AI](../docs/img/dre-ai/dre-ai-demo.gif)
 
+**Demo online:** [dre-ai-xpbucks.streamlit.app](https://dre-ai-xpbucks.streamlit.app) — modo demonstração no Streamlit Community Cloud (dados do snapshot, interpretador por palavras-chave, sem LLM na nuvem; use as perguntas sugeridas).
+
 ## Destaques
 
 - **Catálogo fechado de ferramentas:** seis consultas somente leitura (DRE do período, comparação de cenários, evolução mensal, ranking de filiais, desvios por conta, cobertura dos dados). O LLM preenche uma `Intencao` Pydantic; ele não escreve SQL.

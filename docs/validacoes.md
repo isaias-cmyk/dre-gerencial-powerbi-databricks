@@ -215,4 +215,9 @@ Limitações:
 - Recarregamento do Streamlit: roteiro com Playwright (resposta no histórico, módulo editado com o app aberto, navegação pelas quatro abas e nova pergunta). Versão anterior: falha (a nova resposta não aparece; exceção na página). Versão corrigida: 0 exceções. Isso resolve a limitação registrada na Fase 4.
 - Links relativos e âncoras dos READMEs, de `regras-financeiras.md` e de `arquitetura.md` conferidos por script: 0 quebrados, depois de apontar o `AGENTS.md` para a cópia em `docs/dev-log/`.
 - Telas e GIF capturados do app real (modo demonstração, interpretação pelo Qwen3) e revisados visualmente.
-- Não verificado: publicação no Streamlit Community Cloud (exige a conta do autor) e renderização do Mermaid no GitHub antes do push.
+- Não verificado nesta data: publicação no Streamlit Community Cloud e renderização do Mermaid no GitHub (ver seção seguinte).
+
+## DRE AI — publicação — 09/12/2026
+
+- GitHub (PR #2, mergeado em `main`): diagrama Mermaid renderizado; GIF e telas carregam nos READMEs do DRE AI e da raiz; links relativos e âncoras (inclusive com acento) conferidos na página.
+- Streamlit Community Cloud: https://dre-ai-xpbucks.streamlit.app (branch `main`, `dre-ai/app.py`, Python 3.11). Abre em modo demonstração com interpretador por palavras-chave e aviso de Ollama ausente; tema aplicado. Pergunta sugerida "Como ficou o lucro de 2023 contra o orçamento?" → Realizado R$ 819.957,24 x Orçado R$ 813.676,11, desvio R$ 6.281,13 (0,77%), favorável, igual ao ambiente local. Abas DRE comparativa, Evolução e filiais e Desvios por conta sem exceções, com tabelas e gráficos.

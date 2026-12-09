@@ -72,6 +72,8 @@ Conventions: revenue positive and costs negative (P&L sign); a positive variance
 
 ![DRE AI demo](docs/img/dre-ai/dre-ai-demo.gif)
 
+**Live demo:** [dre-ai-xpbucks.streamlit.app](https://dre-ai-xpbucks.streamlit.app)
+
 A Streamlit assistant in [dre-ai/](dre-ai/README.md): ask "Which branch had the worst net revenue variance in 2022?" and get exact figures, the table, a chart and the SQL used. A local LLM (Qwen3 8B via Ollama and LangChain) only chooses one of six read-only queries; period, branch and P&L line are extracted by rules, results follow the comparable-period and status rules of the Power BI model, and the answer text is assembled by rules. Routing 33/33 on the evaluation set and 10/10 on unseen paraphrases; demo mode runs from a verified Parquet snapshot without Databricks or Ollama. All free (Databricks Free Edition, Ollama, open-source libraries).
 
 ## Validation
