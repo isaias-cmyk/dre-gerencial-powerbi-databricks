@@ -11,6 +11,7 @@ A management **profit and loss (P&L / DRE)** report comparing Actual, Budget and
 - **Reconciled against the source:** each batch of DAX measures was checked against independent SQL in Databricks with a R$ 0.01 tolerance, keeping BLANK and NULL distinct from zero (see [docs/homologacao-fase5.md](docs/homologacao-fase5.md)).
 - **Drill-down by account:** P&L line → group → account, with accounting sign and the same comparable-period rule.
 - **Accessibility:** alt text on every visual, defined tab order and slicers synced across pages.
+- **DRE AI:** a natural-language assistant over the same gold views (LangChain + local Qwen3 8B on Ollama, Pydantic, Streamlit). The LLM only picks one of six fixed queries; figures come from SQL and the validated rules. See [below](#dre-ai--ask-the-pl-in-plain-portuguese).
 
 ## Screenshots
 
@@ -67,6 +68,12 @@ Databricks (workspace.gold)                Power BI (Import, native Databricks c
 
 Conventions: revenue positive and costs negative (P&L sign); a positive variance is better than the reference; "On target" when |variance| ≤ R$ 0.01.
 
+## DRE AI — ask the P&L in plain Portuguese
+
+![DRE AI demo](docs/img/dre-ai/dre-ai-demo.gif)
+
+A Streamlit assistant in [dre-ai/](dre-ai/README.md): ask "Which branch had the worst net revenue variance in 2022?" and get exact figures, the table, a chart and the SQL used. A local LLM (Qwen3 8B via Ollama and LangChain) only chooses one of six read-only queries; period, branch and P&L line are extracted by rules, results follow the comparable-period and status rules of the Power BI model, and the answer text is assembled by rules. Routing 33/33 on the evaluation set and 10/10 on unseen paraphrases; demo mode runs from a verified Parquet snapshot without Databricks or Ollama. All free (Databricks Free Edition, Ollama, open-source libraries).
+
 ## Validation
 
 | Test | Result |
@@ -95,6 +102,7 @@ DRE Moderno - Databricks2.Report/          report (PBIR)
 databricks/                                bronze, silver and gold notebooks
 docs/                                      plans, validations, evidence and sign-off (Portuguese)
 docs/dev-log/                              working rules and phase plan used during development
+dre-ai/                                    DRE AI assistant: Python package, Streamlit app, tests, snapshot
 ```
 
 ## Limitations

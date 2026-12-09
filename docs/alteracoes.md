@@ -105,3 +105,11 @@ Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservan
 - Dependências: `streamlit`, `altair`. Narrativa de contas não repete o grupo quando é igual ao nome da conta.
 
 Uso: `cd dre-ai; .venv\Scripts\python -m streamlit run app.py`.
+
+## DRE AI — Fase 5 — 09/12/2026
+
+- Documentação de portfólio: `dre-ai/README.md` (inglês) e `dre-ai/README.pt-BR.md`, com diagrama Mermaid do fluxo, módulos, telas, avaliação, execução e limitações; seção e destaque do DRE AI nos READMEs da raiz; `docs/regras-financeiras.md` (novo) e adendo do DRE AI em `docs/arquitetura.md`.
+- Imagens em `docs/img/dre-ai/`: GIF do chat (pergunta inédita respondida pelo Qwen3) e quatro telas, capturadas com Playwright no Edge a partir do app local em modo demonstração.
+- Publicação gratuita: `dre-ai/requirements.txt` só com as dependências da demonstração; `app.py` acrescenta `src/` ao `sys.path` para rodar sem instalação (Streamlit Community Cloud).
+- Correção: o cache do Streamlit passa a usar a identidade das classes na chave, e tabelas/gráficos são escolhidos pelo nome da classe. Antes, editar um módulo com o app aberto deixava o catálogo e o histórico com classes antigas (erro de validação Pydantic e `KeyError`).
+- Tabelas com até 15 linhas aparecem inteiras (a DRE comparativa mostra as 13 linhas sem rolagem).

@@ -207,3 +207,12 @@ Validação visual (navegador, 1366×900): quatro abas renderizam; chat com pala
 Limitações:
 - O recarregamento automático do Streamlit, ao editar código com o app aberto, pode deixar o catálogo em cache com classes antigas (erro de validação Pydantic); reiniciar o servidor resolve. Não ocorre em uso normal.
 - Snapshot é uma fotografia: no modo demo, mudanças no Databricks só aparecem após `scripts/gerar_snapshot.py`.
+
+## DRE AI — Fase 5 — 09/12/2026
+
+- Testes: suíte completa com 193/194 na primeira execução; a falha foi `RequestError` em `test_controles.py::test_filtro_de_filial`, o primeiro teste de integração, disparado com o SQL Warehouse desligado (estado `STARTING`, 21 min de execução). Reexecutado `test_controles.py` com o warehouse ligado: 16/16. Resultado: **194/194**.
+- Dependências da demonstração: ambiente virtual limpo só com `dre-ai/requirements.txt` (sem bibliotecas do Databricks nem Ollama) → 119/119 testes offline, incluindo a interface (`test_app.py`).
+- Recarregamento do Streamlit: roteiro com Playwright (resposta no histórico, módulo editado com o app aberto, navegação pelas quatro abas e nova pergunta). Versão anterior: falha (a nova resposta não aparece; exceção na página). Versão corrigida: 0 exceções. Isso resolve a limitação registrada na Fase 4.
+- Links relativos e âncoras dos READMEs, de `regras-financeiras.md` e de `arquitetura.md` conferidos por script: 0 quebrados, depois de apontar o `AGENTS.md` para a cópia em `docs/dev-log/`.
+- Telas e GIF capturados do app real (modo demonstração, interpretação pelo Qwen3) e revisados visualmente.
+- Não verificado: publicação no Streamlit Community Cloud (exige a conta do autor) e renderização do Mermaid no GitHub antes do push.

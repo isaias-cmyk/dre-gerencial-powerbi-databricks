@@ -1,6 +1,6 @@
 # Plano — DRE AI (assistente inteligente sobre a DRE Gerencial)
 
-Data: 09/12/2026. Estado: **Fases 1 a 4 concluídas (194/194 testes; roteamento 33/33 e 10/10 em paráfrases inéditas); Fase 5 não iniciada.**
+Data: 09/12/2026. Estado: **Fases 1 a 5 concluídas (194/194 testes; roteamento 33/33 e 10/10 em paráfrases inéditas). Pendente: publicação na nuvem e decisão sobre EBITDA/EBIT.**
 Base: este repositório (`main` @ `eefa111`), PBIP `DRE Moderno - Databricks2`, Databricks Free Edition `workspace.gold`.
 
 ## 1. Objetivo

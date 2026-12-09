@@ -72,3 +72,20 @@ O registro acima preserva o diagnóstico da Fase 0. A auditoria posterior está 
 Os caminhos de filtro foram analisados sob hipótese unidirecional To → From, sem confirmação no mecanismo: Conta alcança as três fatos, mas não a view; a dimensão DRE não transmite posição à view. Ativar Filial–Conta criaria caminhos alternativos para as fatos. Nenhuma correção ou reorganização foi aplicada.
 
 Fase 1: **Bloqueado** para aceite até testar chaves, integridade, calendário e filtros em dados/mecanismo e aprovar abordagem DRE/detalhamento por conta. Fase 2 não iniciada.
+
+## Adendo — DRE AI (09/12/2026)
+
+Assistente em `dre-ai/`, somente leitura sobre o catálogo `workspace`, schema `gold`. Não altera o PBIP, o modelo semântico nem objetos do Databricks.
+
+| Objeto lido | Uso |
+| --- | --- |
+| `vw_dre_comparativo` | Linhas da DRE por filial e competência (realizado, orçado, previsto); 1.404 linhas = 13 × 3 filiais × 36 meses |
+| `vw_financeiro_comparativo` | Contas no sinal da DRE (`mascaradre_id` = "filial.NN"), conciliadas com as linhas analíticas |
+| `dim_conta` | Grupo (`descricaon1`) e conta (`descricaon2`) |
+| `dim_filial` | 01 São Paulo, 02 Rio de Janeiro, 03 Florianópolis |
+
+`vw_dre_provisoria` não é usada (não tem `cod_filial`).
+
+Conexão: `databricks-sql-connector` com OAuth do perfil da CLI informado no `.env` (sem token no projeto), SQL Warehouse serverless. Toda consulta passa por `validar_somente_leitura` (um único `SELECT`/`WITH`, sem palavras de escrita) e usa parâmetros nomeados.
+
+Fluxo: pergunta → bloqueio de EBITDA/EBIT → interpretação (Qwen3 8B via Ollama/LangChain, ou palavras-chave) → extração por regras de período, filial, linha e cenário → validação Pydantic → uma de seis consultas fixas → regras financeiras ([regras-financeiras.md](regras-financeiras.md)) → texto por regras → Streamlit com tabela, gráfico e SQL. Modo demonstração: snapshot Parquet em `dre-ai/dados/snapshot/` com SHA-256 no manifesto, gerado pelas mesmas consultas. Diagrama e módulos em [dre-ai/README.pt-BR.md](../dre-ai/README.pt-BR.md).

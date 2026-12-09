@@ -111,13 +111,17 @@ def tabela_cobertura(r: ResultadoCobertura) -> pd.DataFrame:
     ])
 
 
+# Despacho pelo nome da classe: respostas guardadas no histórico da sessão
+# continuam exibíveis depois que o Streamlit recarrega os módulos.
+_TABELAS = {
+    "ResultadoComparacao": tabela_comparacao, "ResultadoDRE": tabela_dre,
+    "ResultadoEvolucao": tabela_evolucao, "ResultadoRanking": tabela_ranking,
+    "ResultadoDesviosConta": tabela_contas, "ResultadoCobertura": tabela_cobertura,
+}
+
+
 def tabela(resultado: Any) -> pd.DataFrame:
-    conversores = {
-        ResultadoComparacao: tabela_comparacao, ResultadoDRE: tabela_dre,
-        ResultadoEvolucao: tabela_evolucao, ResultadoRanking: tabela_ranking,
-        ResultadoDesviosConta: tabela_contas, ResultadoCobertura: tabela_cobertura,
-    }
-    return conversores[type(resultado)](resultado)
+    return _TABELAS[type(resultado).__name__](resultado)
 
 
 def colorir_avaliacao(df: pd.DataFrame):
@@ -201,11 +205,10 @@ def grafico_contas(r: ResultadoDesviosConta) -> alt.Chart | None:
     return _barras_desvio(dados, "Conta", f"Desvio por conta x {NOME_CENARIO[r.base]}")
 
 
+_GRAFICOS = {"ResultadoEvolucao": grafico_evolucao, "ResultadoRanking": grafico_ranking,
+             "ResultadoDesviosConta": grafico_contas}
+
+
 def grafico(resultado: Any) -> alt.Chart | None:
-    if isinstance(resultado, ResultadoEvolucao):
-        return grafico_evolucao(resultado)
-    if isinstance(resultado, ResultadoRanking):
-        return grafico_ranking(resultado)
-    if isinstance(resultado, ResultadoDesviosConta):
-        return grafico_contas(resultado)
-    return None
+    funcao = _GRAFICOS.get(type(resultado).__name__)
+    return funcao(resultado) if funcao else None

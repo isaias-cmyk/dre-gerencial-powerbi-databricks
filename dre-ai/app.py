@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.request
 from datetime import date
 from decimal import Decimal
@@ -18,12 +19,15 @@ from typing import Any
 
 import streamlit as st
 
-from dre_ai import apresentacao as ap
-from dre_ai.agente import MODELO_PADRAO, AgenteDRE, Resposta
-from dre_ai.ferramentas import CatalogoDRE
-from dre_ai.formatacao import NOME_CENARIO, brl, mes
-from dre_ai.schemas import LINHAS_PENDENTES_HOMOLOGACAO, PERIODOS, Cenario, Filtros
-from dre_ai.snapshot import LeitorSnapshot, SnapshotInvalido
+# Permite rodar sem `pip install -e .` (ex.: Streamlit Community Cloud).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+
+from dre_ai import apresentacao as ap  # noqa: E402
+from dre_ai.agente import MODELO_PADRAO, AgenteDRE, Resposta  # noqa: E402
+from dre_ai.ferramentas import CatalogoDRE  # noqa: E402
+from dre_ai.formatacao import NOME_CENARIO, brl, mes  # noqa: E402
+from dre_ai.schemas import LINHAS_PENDENTES_HOMOLOGACAO, PERIODOS, Cenario, Filtros  # noqa: E402
+from dre_ai.snapshot import LeitorSnapshot, SnapshotInvalido  # noqa: E402
 
 OLLAMA_URL = os.environ.get("DRE_AI_OLLAMA_URL", "http://localhost:11434")
 FONTE_DEMO = "Demonstração (snapshot local)"
@@ -78,8 +82,10 @@ def databricks_configurado() -> bool:
         return False
 
 
+# `versao` = id da classe: quando o Streamlit recarrega os módulos de `dre_ai`
+# (código editado com o app aberto), o cache não devolve objetos das classes antigas.
 @st.cache_resource(show_spinner="Carregando dados…")
-def obter_catalogo(fonte: str) -> CatalogoDRE:
+def obter_catalogo(fonte: str, versao: int) -> CatalogoDRE:
     if fonte == FONTE_DATABRICKS:
         from dre_ai.db import LeitorDatabricks
 
@@ -88,9 +94,9 @@ def obter_catalogo(fonte: str) -> CatalogoDRE:
 
 
 @st.cache_resource(show_spinner=False)
-def obter_agente(fonte: str, interpretacao: str, redacao: str) -> AgenteDRE:
+def obter_agente(fonte: str, interpretacao: str, redacao: str, versao: int) -> AgenteDRE:
     return AgenteDRE(
-        obter_catalogo(fonte),
+        obter_catalogo(fonte, versao),
         interpretacao="modelo" if interpretacao == INTERP_MODELO else "regras",
         redacao=redacao,  # type: ignore[arg-type]
     )
@@ -118,7 +124,8 @@ with st.sidebar:
         ) else "regras"
 
     try:
-        catalogo = obter_catalogo(fonte)
+        VERSAO = id(CatalogoDRE) ^ id(AgenteDRE) ^ id(Filtros)
+        catalogo = obter_catalogo(fonte, VERSAO)
     except SnapshotInvalido as erro:
         st.error(f"Snapshot inválido: {erro}. Gere de novo com `python scripts/gerar_snapshot.py`.")
         st.stop()
@@ -160,7 +167,9 @@ def mostrar_resultado(resultado: Any, chave: str) -> None:
     if grafico is not None:
         st.altair_chart(grafico, width="stretch")
     df = ap.tabela(resultado)
-    st.dataframe(ap.colorir_avaliacao(df), hide_index=True, width="stretch", key=f"tab-{chave}")
+    # Até 15 linhas cabem inteiras (a DRE tem 13); acima disso, rolagem.
+    altura = 35 * (len(df) + 1) + 3 if len(df) <= 15 else "auto"
+    st.dataframe(ap.colorir_avaliacao(df), hide_index=True, width="stretch", height=altura, key=f"tab-{chave}")
     periodo = getattr(resultado, "periodo", None)
     if periodo is not None and periodo.inicio is not None:
         st.caption(f"Período comparável: {mes(periodo.inicio)} a {mes(periodo.fim)} "
@@ -215,7 +224,7 @@ aba_chat, aba_dre, aba_evolucao, aba_contas = st.tabs(
     ["💬 Pergunte à DRE", "DRE comparativa", "Evolução e filiais", "Desvios por conta"])
 
 with aba_chat:
-    agente = obter_agente(fonte, interpretacao, redacao)
+    agente = obter_agente(fonte, interpretacao, redacao, VERSAO)
     historico: list[Resposta] = st.session_state.setdefault("historico", [])
 
     st.caption("Sugestões:")
