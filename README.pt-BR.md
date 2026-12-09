@@ -89,6 +89,8 @@ dre-ai/                                    assistente DRE AI: pacote Python, app
 
 ![Demonstração do DRE AI](docs/img/dre-ai/dre-ai-demo.gif)
 
+**Demo online:** [dre-ai-xpbucks.streamlit.app](https://dre-ai-xpbucks.streamlit.app)
+
 Assistente Streamlit em [dre-ai/](dre-ai/README.pt-BR.md): pergunte "Qual filial teve o pior desvio na receita líquida em 2022?" e receba os valores exatos, a tabela, um gráfico e o SQL usado. Um LLM local (Qwen3 8B via Ollama e LangChain) só escolhe uma de seis consultas somente leitura; período, filial e linha da DRE são extraídos por regras, os resultados seguem as regras de período comparável e de avaliação do modelo Power BI, e o texto da resposta é montado por regras. Roteamento 33/33 no conjunto de avaliação e 10/10 em paráfrases inéditas; o modo demonstração roda a partir de um snapshot Parquet verificado, sem Databricks nem Ollama. Tudo gratuito (Databricks Free Edition, Ollama, bibliotecas de código aberto).
 
 ## Validação

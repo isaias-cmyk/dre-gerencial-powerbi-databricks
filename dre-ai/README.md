@@ -10,6 +10,8 @@ Everything is free: Databricks Free Edition, Ollama running locally, open-source
 
 ![DRE AI demo](../docs/img/dre-ai/dre-ai-demo.gif)
 
+**Live demo:** [dre-ai-xpbucks.streamlit.app](https://dre-ai-xpbucks.streamlit.app) — demo mode on Streamlit Community Cloud (snapshot data, keyword interpreter, no LLM in the cloud; try the suggested questions).
+
 ## Highlights
 
 - **Closed tool catalogue:** six read-only queries (period P&L, scenario comparison, monthly trend, branch ranking, account variances, data coverage). The LLM fills a Pydantic `Intencao`; it cannot write SQL.
