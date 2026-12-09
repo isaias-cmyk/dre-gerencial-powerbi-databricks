@@ -82,3 +82,16 @@ Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservan
 - `repositorio.py`: filtro de filial passa para o SQL (parâmetros nomeados); nova consulta de contas (`vw_financeiro_comparativo` + `dim_conta`).
 - `schemas.py`: novo contrato `LinhaConta`.
 - Impacto: nenhuma alteração no PBIP ou no Databricks.
+
+## 09/12/2026 — DRE AI, Fase 3
+
+- Dependências: `langchain-core` 1.9.2 e `langchain-ollama` 1.2.0; modelo local `qwen3:8b` no Ollama (CPU, `reasoning=False`, temperatura 0).
+- `agente.py`: `AgenteDRE` com fluxo guarda de tema → interpretação estruturada (`Intencao`, JSON Schema) → resolução validada → consulta → narração → guarda numérica.
+- `intencao.py`: `Intencao` (saída do modelo), `Resolvedor` e `Chamada` validada.
+- `extracao.py`: período (ano, mês, trimestre, semestre, faixas, "desde"/"até"), filial e linha da DRE extraídos do texto por regras; prevalecem sobre o modelo.
+- `guardas.py`: recusa de EBITDA/EBIT antes do modelo; guarda numérica que descarta texto com número sem origem nos dados.
+- `formatacao.py`: formatação pt-BR, resumo compacto entregue ao modelo e resposta determinística.
+- `avaliacao/`: 34 perguntas com roteamento esperado e script de avaliação.
+- Decisão de projeto: no primeiro teste real, o modelo pôs o ano em `limite` e omitiu o período, e a resposta chamou de "lucro de 2023" o valor do período inteiro. A guarda numérica não pega isso (o número existe nos dados); por isso período e filial passaram a vir do texto, por regras.
+- Impacto: nenhuma alteração no PBIP ou no Databricks.
+- Após a primeira avaliação: redação padrão passa a ser por regras (`narrativa.py`); a redação pelo modelo fica opcional (`redacao="modelo"`), com guarda de sinal e guarda de avaliação além da guarda numérica. Correções de roteamento: cenário citado no texto prevalece (`extrair_base`), "quais/que contas|despesas…" vai para `maiores_desvios_conta`, pergunta sobre a DRE com período fora da base vira esclarecimento. `maiores_desvios_conta` filtra pela classificação pedida e ganha `sentido="todas"`. `formatacao.texto_deterministico` removido (substituído por `narrativa.narrar`).

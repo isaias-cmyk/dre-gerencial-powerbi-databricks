@@ -167,3 +167,22 @@ Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **105/105 aprov
 | Filial inexistente, posição 14, limite fora de 1–50 | Recusados com erro explícito |
 
 Limitações: a cobertura do período comparável usa a configuração didática (realizado jan/2021–mai/2023, igual para as três filiais), como `_ConfigCobertura` no PBIP. O ranking usa o mesmo corte para todas as filiais do recorte.
+
+## DRE AI — Fase 3 — 09/12/2026
+
+Testes: `cd dre-ai; .venv\Scripts\python -m pytest` → **176/176 aprovados** (109 offline, 67 de integração). Os offline usam leitor sintético (`tests/falsos.py`) e modelo falso; não dependem de Databricks nem Ollama.
+
+Avaliação com Ollama `qwen3:8b` (CPU i7-1165G7, sem GPU) e Databricks reais, 33 perguntas (`dre-ai/avaliacao/casos.py`). Evidências em [evidencias/dre-ai-avaliacao-20261209](evidencias/dre-ai-avaliacao-20261209/).
+
+| Rodada | Roteamento | Texto | Tempo mediano / máximo |
+| --- | --- | --- | --- |
+| 1. Redação livre pelo modelo, guarda numérica simples | 30/33 | 27 aceitos pela guarda; revisão manual achou erro factual em ~10 | 46,5 s / 129,9 s |
+| 2. Redação por regras (padrão adotado) | **33/33** | 27 respostas montadas por regras; valores exatos por construção | **15,7 s / 21,5 s** |
+| 3. Redação pelo modelo com guardas de número, sinal e avaliação | 33/33 | 18 aceitos, 9 rejeitados (1 sinal invertido, 8 avaliações inventadas) e trocados pelo texto por regras | 50,1 s / 147,3 s |
+
+Erros da rodada 1 que motivaram as mudanças: percentual com sinal invertido (casos 4 e 24: +1,14% e +0,13% escritos como negativos); avaliação inventada ("Favorável" para resultado financeiro pior que o orçado, "Em linha" em DRE sem comparação); valor atribuído ao mês errado; cenário errado (caso 20); total da linha em vez das contas (caso 24); recusa genérica para "lucro de 2019" (caso 32).
+
+Limitações:
+- Na rodada 3, textos aceitos ainda podem omitir contexto (caso 1 chama de "lucro de 2023" o valor comparável jan–mai/2023 sem citar o recorte). Por isso a redação pelo modelo é opcional.
+- 33 perguntas não esgotam a linguagem natural; perguntas compostas ("compare 2022 e 2023") não são decompostas.
+- Observação de dados: a receita líquida de São Paulo tem valor idêntico em 02/2021 e 05/2023 (R$ 2.390.159,56), conferido no Databricks; não é erro da ferramenta.

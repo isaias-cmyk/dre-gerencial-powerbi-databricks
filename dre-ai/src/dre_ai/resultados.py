@@ -168,7 +168,7 @@ class ResultadoDesviosConta(_Base):
     filtros: Filtros
     base: CenarioBase
     ordem_dre: int | None
-    sentido: Literal["desfavoraveis", "favoraveis"]
+    sentido: Literal["desfavoraveis", "favoraveis", "todas"]
     periodo: PeriodoComparavel
     contas: tuple[ContaComparada, ...]
     total_contas_comparadas: int

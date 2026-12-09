@@ -15,6 +15,7 @@ from typing import Literal
 from . import repositorio
 from .db import LeitorDatabricks
 from .regras import (
+    Classificacao,
     StatusComparabilidade,
     classificar,
     corte_comparavel,
@@ -283,7 +284,7 @@ class CatalogoDRE:
         filtros: Filtros,
         base: CenarioBase = Cenario.ORCADO,
         ordem_dre: int | None = None,
-        sentido: Literal["desfavoraveis", "favoraveis"] = "desfavoraveis",
+        sentido: Literal["desfavoraveis", "favoraveis", "todas"] = "desfavoraveis",
         limite: int = 10,
     ) -> ResultadoDesviosConta:
         """Contas com maior desvio no período comparável (sinal da DRE)."""
@@ -320,9 +321,16 @@ class CatalogoDRE:
             key=lambda c: (c.desvio_rs, c.conta_codigo),
             reverse=(sentido == "favoraveis"),
         )
+        # "desfavoraveis"/"favoraveis" listam só contas daquela classificação;
+        # "todas" lista todas, do mais desfavorável ao mais favorável.
+        selecionadas = {
+            "desfavoraveis": [c for c in com_desvio if c.classificacao is Classificacao.DESFAVORAVEL],
+            "favoraveis": [c for c in com_desvio if c.classificacao is Classificacao.FAVORAVEL],
+            "todas": com_desvio,
+        }[sentido]
         return ResultadoDesviosConta(
             filtros=filtros, base=base, ordem_dre=ordem_dre, sentido=sentido,
-            periodo=periodo, contas=tuple(com_desvio[:limite]),
+            periodo=periodo, contas=tuple(selecionadas[:limite]),
             total_contas_comparadas=len(com_desvio), rastreabilidade=rastro,
         )
 

@@ -179,7 +179,7 @@ def test_ranking_soma_igual_ao_consolidado(catalogo):
 @pytest.mark.parametrize("ordem", [None, 6])
 def test_desvios_conta_fecham_com_dre(catalogo, ordem):
     filtros = Filtros(inicio=date(2022, 1, 1), fim=date(2022, 12, 1))
-    res = catalogo.maiores_desvios_conta(filtros, ordem_dre=ordem, limite=50)
+    res = catalogo.maiores_desvios_conta(filtros, ordem_dre=ordem, sentido="todas", limite=50)
     comparacao = {l.ordem_dre: l for l in catalogo.comparar_cenarios(filtros).linhas}
     assert res.total_contas_comparadas == len(res.contas) <= 50
     desvios = [c.desvio_rs for c in res.contas]
