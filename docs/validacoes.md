@@ -128,3 +128,23 @@ Lote concluído tecnicamente: 11 consultas DAX/INFO em leitura, zero erros, 20 c
 ## Lote 2.2 — 02/11/2026
 
 Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservando as seis existentes. Backup lote2-2-20261102-163559, 237 arquivos restaurados e hashes verificados. Parser TMDL aprovado: 36 medidas, 15 tabelas, 18 relações e oito partições M. Único arquivo de produção alterado: _Medidas.tmdl. Contratos e dez consultas DAX/uma SQL documentados. DAX/SQL não executados; lote não concluído até evidência dinâmica e conciliação independente. Ver docs/validacao-lote2-2.md. Lote 2.3 não iniciado; pendências contábeis mantidas.
+
+## DRE AI — Fase 1 — 09/12/2026
+
+Ambiente: Python 3.11.5 (venv em `dre-ai/.venv`), databricks-sql-connector 4.10.0, databricks-sdk 0.174.0, Pydantic 2.14.4, pytest 9.2.0. Origem: `workspace.gold.vw_dre_comparativo` no Serverless Starter Warehouse, somente leitura, OAuth pelo perfil do CLI.
+
+Comando: `cd dre-ai; .venv\Scripts\python -m pytest`. Resultado: **41/41 aprovados** (25 offline, 16 de integração com o Databricks).
+
+| Verificação | Resultado |
+| --- | --- |
+| Linha 13 Realizado / Orçado / Previsto, período integral | 5.038.227,39 / 6.622.493,82 / 6.157.931,19, dentro de R$ 0,01 |
+| C01 Fase 5: Receita Líquida e Margem Realizado | 146.417.811,17 e 52.828.995,11 |
+| Estrutura | 1.404 linhas = 13 posições × 3 filiais × 36 meses; chave filial-competência-posição única |
+| Cobertura | Realizado jan/2021–mai/2023; Orçado e Previsto jan/2021–dez/2023 |
+| NULL | Realizado após mai/2023 permanece NULL; EBITDA (8) e EBIT (11) sem valor nos três cenários |
+| Subtotais por filial e mês, 3 cenários | 3 = 1+2; 5 = 3+4; 13 = 5+6+7+9+10+12, sem divergência acima de R$ 0,01 |
+| Filtro de filial + período (2022) | 156 linhas, uma filial |
+| Codificação | Descrições com acentos chegam corretas em UTF-8 (o texto truncado visto no servidor MCP local é só de exibição) |
+| Contratos Pydantic e guarda SQL | Rejeitam período fora da cobertura, ordem fora de 1–13, campos extras, código de filial com injeção e instruções de escrita |
+
+Limitações: o filtro de filial é aplicado em Python sobre o recorte de período (volume pequeno); EBITDA/EBIT continuam fora do assistente até decisão.

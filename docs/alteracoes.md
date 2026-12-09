@@ -66,3 +66,10 @@ Lote concluído tecnicamente: 11 consultas DAX/INFO em leitura, zero erros, 20 c
 ## Lote 2.2 — 02/11/2026
 
 Implementadas 30 medidas de posições autorizadas na tabela _Medidas, preservando as seis existentes. Backup lote2-2-20261102-163559, 237 arquivos restaurados e hashes verificados. Parser TMDL aprovado: 36 medidas, 15 tabelas, 18 relações e oito partições M. Único arquivo de produção alterado: _Medidas.tmdl. Contratos e dez consultas DAX/uma SQL documentados. DAX/SQL não executados; lote não concluído até evidência dinâmica e conciliação independente. Ver docs/validacao-lote2-2.md. Lote 2.3 não iniciado; pendências contábeis mantidas.
+
+## 09/12/2026 — DRE AI, Fase 1
+
+- Branch `feature/dre-ai`. Nova pasta `dre-ai/` com pacote `dre_ai`: configuração (`config.py`), leitor somente leitura do SQL Warehouse (`db.py`), contratos Pydantic (`schemas.py`) e primeira consulta fixa (`repositorio.py`), mais 41 testes.
+- `docs/plano-dre-ai.md`: plano do assistente.
+- `.gitignore`: passa a versionar `.env.example` e ignora `*.egg-info/`.
+- Impacto: nenhuma alteração no PBIP, no TMDL, no PBIR ou no Databricks.
