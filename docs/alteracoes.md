@@ -125,3 +125,7 @@ Decisão do usuário: liberar EBITDA e EBIT no assistente pelo padrão CVM já h
 - Textos, tabelas e app: "padrão CVM" no lugar de "pendente de homologação"; sugestão "Como ficou o EBITDA de 2022 contra o orçamento?"; siglas EBITDA/EBIT mantidas em maiúsculas.
 - Snapshot da demonstração: sem regeneração (guarda os dados brutos da view; o cálculo é feito na leitura).
 - Testes: controles CVM do período inteiro nos três cenários, identidade Resultado líquido = EBIT + Resultado financeiro + IR/CSLL por filial e mês, EBITDA/EBIT × SQL independente em 5 grupos × 7 recortes, evolução mensal e desvios por conta do EBITDA; casos de avaliação de recusa de EBITDA/EBIT trocados por casos de comparação e ranking.
+
+## DRE AI — imagens com EBITDA — 09/12/2026
+
+- GIF e telas de `docs/img/dre-ai/` recapturados (Playwright no Edge, app local em modo demonstração com Qwen3 8B): o GIF mostra a pergunta inédita "Quanto o LAJIDA desviou do previsto em 2022?" (EBITDA Realizado R$ 2.721.762,16 x Previsto R$ 2.670.829,53, favorável); a DRE comparativa traz EBITDA e EBIT calculados; as abas de evolução e de contas aparecem com EBITDA selecionado. Legenda do GIF nos READMEs do DRE AI.

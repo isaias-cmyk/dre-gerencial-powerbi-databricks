@@ -10,6 +10,8 @@ Tudo é gratuito: Databricks Free Edition, Ollama local, bibliotecas Python de c
 
 ![Demonstração do DRE AI](../docs/img/dre-ai/dre-ai-demo.gif)
 
+*O Qwen3 8B entende "LAJIDA" (sigla em português de EBITDA) e o cenário previsto; o EBITDA é calculado pelo padrão CVM e comparado nos mesmos meses.*
+
 **Demo online:** [dre-ai-xpbucks.streamlit.app](https://dre-ai-xpbucks.streamlit.app) — modo demonstração no Streamlit Community Cloud (dados do snapshot, interpretador por palavras-chave, sem LLM na nuvem; use as perguntas sugeridas).
 
 ## Destaques
