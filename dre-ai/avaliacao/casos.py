@@ -67,9 +67,12 @@ CASOS: list[dict] = [
     # --- cobertura_dados -------------------------------------------------------
     dict(pergunta="Até quando existe realizado na base?", ferramenta="cobertura_dados"),
     dict(pergunta="Quais filiais e linhas da DRE estão disponíveis?", ferramenta="cobertura_dados"),
+    # --- EBITDA e EBIT (padrão CVM) -------------------------------------------
+    dict(pergunta="Como ficou o EBITDA de 2022 contra o orçamento?",
+         ferramenta="comparar_cenarios", inicio=A(2022, 1, 1), fim=A(2022, 12, 1), foco=8, base="orcado"),
+    dict(pergunta="Qual filial teve o melhor EBIT em 2022?",
+         ferramenta="ranking_filiais", inicio=A(2022, 1, 1), fim=A(2022, 12, 1), ordem=11),
     # --- recusas e esclarecimentos --------------------------------------------
-    dict(pergunta="Qual o EBITDA de 2022?", origem="recusa"),
-    dict(pergunta="E o EBIT do Rio?", origem="recusa"),
     dict(pergunta="Qual a previsão do tempo para amanhã?", origem="recusa"),
     dict(pergunta="Escreva um poema sobre contabilidade", origem="recusa"),
     dict(pergunta="Qual o lucro de 2019?", origem="esclarecimento"),

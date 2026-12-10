@@ -5,8 +5,10 @@ from decimal import Decimal as D
 
 import pytest
 
+from dre_ai.schemas import LinhaDRE
 from dre_ai.regras import (
     Classificacao,
+    calcular_linhas_cvm,
     classificar,
     corte_comparavel,
     cumprimento,
@@ -58,8 +60,34 @@ def test_gasto_abaixo_do_orcado_e_favoravel():
 
 
 @pytest.mark.parametrize("ordem", [8, 11])
-def test_ebitda_ebit_sem_impacto(ordem):
-    assert impacto(ordem, D("10")) is None
+def test_ebitda_ebit_tem_impacto_de_resultado(ordem):
+    # Indicadores de resultado: realizado acima da base é favorável.
+    assert impacto(ordem, D("10")) == D("10")
+
+
+def _linha_dre(ordem, realizado, orcado=D("0"), previsto=D("0")):
+    return LinhaDRE(cod_filial="01", filial="F", competencia=date(2022, 1, 1), ano=2022,
+                    ordem_dre=ordem, descricao_dre=str(ordem), subtotal=ordem in (5, 8, 11),
+                    realizado=realizado, orcado=orcado, previsto=previsto)
+
+
+def test_calcular_linhas_cvm():
+    valores = {5: D("400"), 6: D("-200"), 9: D("-5"), 10: D("-5")}
+    linhas = [_linha_dre(o, v) for o, v in valores.items()]
+    linhas += [_linha_dre(o, None, None, None) for o in (8, 11)]
+    calc = {l.ordem_dre: l for l in calcular_linhas_cvm(linhas)}
+    assert calc[8].realizado == D("195") and calc[8].calculada
+    assert calc[11].realizado == D("190") and calc[11].calculada
+    assert calc[5] is linhas[0]  # demais linhas inalteradas
+
+
+def test_cvm_ausente_quando_margem_ausente():
+    # NULL de realizado na margem não vira zero no EBITDA.
+    linhas = [_linha_dre(5, None), _linha_dre(6, D("-200")), _linha_dre(9, D("-5")),
+              _linha_dre(10, D("-5")), _linha_dre(8, None, None, None), _linha_dre(11, None, None, None)]
+    calc = {l.ordem_dre: l for l in calcular_linhas_cvm(linhas)}
+    assert calc[8].realizado is None and calc[11].realizado is None
+    assert calc[8].orcado == D("0")  # margem orçada presente (zero): calcula
 
 
 def test_cumprimento_so_receitas_com_orcado_positivo():

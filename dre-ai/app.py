@@ -26,7 +26,7 @@ from dre_ai import apresentacao as ap  # noqa: E402
 from dre_ai.agente import MODELO_PADRAO, AgenteDRE, Resposta  # noqa: E402
 from dre_ai.ferramentas import CatalogoDRE  # noqa: E402
 from dre_ai.formatacao import NOME_CENARIO, brl, mes  # noqa: E402
-from dre_ai.schemas import LINHAS_PENDENTES_HOMOLOGACAO, PERIODOS, Cenario, Filtros  # noqa: E402
+from dre_ai.schemas import PERIODOS, Cenario, Filtros  # noqa: E402
 from dre_ai.snapshot import LeitorSnapshot, SnapshotInvalido  # noqa: E402
 
 OLLAMA_URL = os.environ.get("DRE_AI_OLLAMA_URL", "http://localhost:11434")
@@ -40,7 +40,7 @@ SUGESTOES = [
     "Que despesas operacionais estouraram o orçamento em 2021?",
     "Como evoluiu o lucro mês a mês em 2022?",
     "Mostre a DRE do Rio de Janeiro no segundo trimestre de 2021",
-    "Qual o EBITDA de 2022?",
+    "Como ficou o EBITDA de 2022 contra o orçamento?",
 ]
 
 st.set_page_config(page_title="DRE AI · XPBucks", page_icon="📊", layout="wide")
@@ -140,13 +140,12 @@ with st.sidebar:
                    f"Controle da linha 13 (Realizado): {brl(Decimal(controle['realizado']))}.")
     st.divider()
     st.caption("Realizado: 01/2021 a 05/2023 · Orçado e Previsto: 01/2021 a 12/2023. "
-               "EBITDA e EBIT não são calculados (pendentes de homologação contábil). "
+               "EBITDA e EBIT calculados pelo padrão CVM (Resolução CVM 156). "
                "Dados fictícios (base didática).")
 
 cobertura = catalogo.cobertura_dados()
 FILIAIS = {f.cod_filial: f.filial for f in cobertura.filiais}
-POSICOES = {p.ordem_dre: ap._titulo_linha(p.descricao_dre) for p in cobertura.posicoes
-            if p.ordem_dre not in LINHAS_PENDENTES_HOMOLOGACAO}
+POSICOES = {p.ordem_dre: ap._titulo_linha(p.descricao_dre) for p in cobertura.posicoes}
 MESES = [date(a, m, 1) for a in range(PERIODOS[Cenario.ORCADO][0].year, PERIODOS[Cenario.ORCADO][1].year + 1)
          for m in range(1, 13)]
 
@@ -254,7 +253,8 @@ with aba_dre:
     f = seletor_filtros("dre")
     resultado = catalogo.comparar_cenarios(**f)
     mostrar_resultado(resultado, "dre")
-    st.caption("Subtotais (Receita líquida, Margem, Resultado líquido) vêm da view, não são somados aqui. "
+    st.caption("Subtotais (Receita líquida, Margem, Resultado líquido) vêm da view, não são somados aqui; "
+               "EBITDA e EBIT são calculados pelo padrão CVM. "
                "Avaliação pelo sinal da DRE: desvio positivo é favorável. Cumprimento só nas linhas de receita.")
     with st.expander("Consulta SQL"):
         mostrar_rastro(resultado)

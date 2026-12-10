@@ -19,20 +19,19 @@ Tudo é gratuito: Databricks Free Edition, Ollama local, bibliotecas Python de c
 - **As mesmas regras financeiras do Power BI:** período comparável (só meses em que todas as filiais selecionadas têm realizado), favorável/desfavorável pelo sinal da DRE com tolerância de R$ 0,01, cumprimento só nas linhas de receita, realizado `NULL` mantido como ausente (nunca zero), subtotais lidos da view (as 13 linhas nunca são somadas).
 - **Respostas rastreáveis:** cada resposta mostra a ferramenta, os argumentos, o período comparável, a tabela, um gráfico e o SQL exato com os parâmetros.
 - **Modo demonstração sem Databricks nem Ollama:** snapshot Parquet (95 KB, conferido por SHA-256), comprovadamente idêntico ao Databricks nas seis ferramentas; sem Ollama, um interpretador por palavras-chave assume (com os limites descritos abaixo).
-- **Recusas:** EBITDA/EBIT, assuntos fora da DRE e tentativas de injeção de instruções são recusados; período fora da base recebe um esclarecimento.
+- **EBITDA e EBIT pelo padrão CVM:** a view não traz valores nessas linhas; o assistente os calcula por filial e mês com a mesma regra das medidas DAX homologadas (EBITDA = Margem de Contribuição + Despesas Operacionais + Outras Receitas e Despesas; EBIT = EBITDA + Depreciação e Amortização) e confere os totais de controle do Power BI.
+- **Recusas:** assuntos fora da DRE e tentativas de injeção de instruções são recusados; período fora da base recebe um esclarecimento.
 
 ## Como funciona
 
 ```mermaid
 flowchart LR
-    Q[Pergunta] --> G{EBITDA / EBIT?}
-    G -- sim --> R1[Recusa]
-    G -- não --> I["Interpretação<br/>Qwen3 8B via Ollama<br/>(ou palavras-chave na demo)"]
+    Q[Pergunta] --> I["Interpretação<br/>Qwen3 8B via Ollama<br/>(ou palavras-chave na demo)"]
     I --> X["Extração por regras<br/>período · filial · linha · cenário<br/>(prevalece sobre o modelo)"]
     X --> V["Validação Pydantic<br/>Intencao → Filtros"]
     V --> T["Consulta fixa (1 de 6)<br/>SQL somente leitura"]
     T --> D[("Views gold do Databricks<br/>ou snapshot Parquet")]
-    D --> F["Regras financeiras<br/>período comparável · desvio · avaliação"]
+    D --> F["Regras financeiras<br/>EBITDA/EBIT (CVM) · período comparável · desvio · avaliação"]
     F --> N["Texto por regras<br/>valores exatos"]
     N --> UI["Streamlit<br/>texto · tabela · gráfico · SQL"]
 ```
@@ -41,7 +40,7 @@ flowchart LR
 | --- | --- |
 | `config.py`, `db.py` | Configuração do `.env`; conexão somente leitura ao Databricks (OAuth pelo perfil da CLI, sem token no projeto); recusa o que não for um único `SELECT`/`WITH` |
 | `schemas.py`, `resultados.py` | Contratos Pydantic: períodos, filtros, linhas da DRE e o resultado de cada ferramenta com rastreabilidade (fontes, SQL, parâmetros) |
-| `repositorio.py`, `ferramentas.py`, `regras.py` | SQL fixo e as seis ferramentas; período comparável, desvio, avaliação e cumprimento |
+| `repositorio.py`, `ferramentas.py`, `regras.py` | SQL fixo e as seis ferramentas; EBITDA/EBIT (CVM), período comparável, desvio, avaliação e cumprimento |
 | `intencao.py`, `extracao.py` | Saída estruturada do LLM e extração por regras que a corrige |
 | `agente.py`, `narrativa.py`, `guardas.py` | Orquestração LangChain + Ollama; texto por regras; guardas do texto opcional escrito pelo LLM |
 | `snapshot.py`, `interpretacao_regras.py` | Modo demonstração: snapshot verificado e interpretador por palavras-chave |
@@ -61,11 +60,11 @@ Databricks real, Qwen3 8B em CPU (Intel i7-1165G7, sem GPU). Detalhes e resultad
 
 | Teste | Resultado |
 | --- | --- |
-| Roteamento, 33 perguntas (comparações, DRE, evolução, ranking, contas, cobertura, recusas) | **33/33** |
+| Roteamento, 33 perguntas (comparações, DRE, evolução, ranking, contas, cobertura, EBITDA/EBIT, recusas) | **33/33** |
 | Roteamento, 10 paráfrases inéditas (nunca usadas para ajuste) — Qwen3 8B | **10/10** |
 | Mesmas 10 paráfrases — interpretador por palavras-chave (reserva da demo) | 4/10 |
 | Tempo de resposta (texto por regras), mediana / máximo | 15,7 s / 21,5 s |
-| Testes automatizados (offline + integração com o Databricks) | 194/194 |
+| Testes automatizados (offline + integração com o Databricks) | 209/209 |
 
 **Por que o texto é escrito por regras e não pelo LLM.** Na primeira avaliação o modelo redigia a resposta: cerca de 10 de 27 textos tinham erro factual mesmo depois de uma guarda numérica (sinal do percentual invertido, "favorável" inventado para resultado pior que o orçado, valor atribuído ao mês errado). Desde então o LLM só interpreta a pergunta. O modo em que o LLM redige continua disponível (`redacao="modelo"`), atrás de guardas de número, sinal e avaliação; na última rodada as guardas rejeitaram 9 de 27 textos, trocados pelo texto por regras.
 
@@ -88,7 +87,7 @@ python -m venv .venv
 
 ## Limitações
 
-- **EBITDA e EBIT não são respondidos.** O modelo Power BI os calcula como medidas DAX (padrão CVM, ver [docs/homologacao-fase5.md](../docs/homologacao-fase5.md)), mas as regras do projeto ([AGENTS.md](../docs/dev-log/AGENTS.md)) ainda os mantêm pendentes de homologação contábil; até essa definição, o assistente indica o relatório.
+- **EBITDA e EBIT seguem o padrão CVM** adotado no modelo Power BI ([docs/plano-ebitda-ebit.md](../docs/plano-ebitda-ebit.md)); outra definição (por exemplo, com o resultado financeiro acima do EBIT) exigiria nova homologação.
 - **O interpretador por palavras-chave é limitado:** acertou 4/10 nas paráfrases inéditas. Na demo hospedada, prefira as perguntas sugeridas ou formulações parecidas.
 - **Perguntas compostas** ("compare 2022 e 2023") não são divididas em várias consultas.
 - **LLM só em CPU:** de 13 a 50 s por pergunta na máquina de teste.

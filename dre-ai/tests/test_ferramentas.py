@@ -1,7 +1,7 @@
 """Testes de integração das seis ferramentas contra SQL independente.
 
 Espelha a homologação H3 da Fase 5: grupos de filiais × recortes × posições
-3, 5 e 13, comparando o resultado das ferramentas com agregações feitas
+3, 5, 8 (EBITDA), 11 (EBIT) e 13, comparando o resultado das ferramentas com agregações feitas
 diretamente no Databricks.
 """
 
@@ -30,7 +30,7 @@ RECORTES = [
     (date(2023, 3, 1), date(2023, 8, 1)),
     (date(2023, 6, 1), date(2023, 12, 1)),  # sem realizado
 ]
-POSICOES = (3, 5, 13)
+POSICOES = (3, 5, 8, 11, 13)
 
 
 @pytest.fixture(scope="module")
@@ -55,16 +55,21 @@ def esperado(leitor):
     sql = f"""
     WITH casos AS (
       SELECT * FROM VALUES {', '.join(casos)} AS casos(g, r, filial, ini, fim)
+    ),
+    -- EBITDA (8) e EBIT (11) pelo padrão CVM, somando as linhas componentes.
+    componentes AS (
+      SELECT * FROM VALUES (3, 3), (5, 5), (13, 13), (8, 5), (8, 6), (8, 10),
+                           (11, 5), (11, 6), (11, 9), (11, 10) AS componentes(alvo, ordem)
     )
-    SELECT c.g, c.r, v.ordem_dre,
+    SELECT c.g, c.r, k.alvo AS ordem_dre,
            SUM(v.realizado) AS realizado, SUM(v.orcado) AS orcado,
            SUM(v.previsto) AS previsto
     FROM casos c
     JOIN workspace.gold.vw_dre_comparativo v
       ON v.cod_filial = c.filial
      AND v.competencia BETWEEN c.ini AND LEAST(c.fim, DATE'{FIM_REALIZADO}')
-    WHERE v.ordem_dre IN (3, 5, 13)
-    GROUP BY c.g, c.r, v.ordem_dre
+    JOIN componentes k ON k.ordem = v.ordem_dre
+    GROUP BY c.g, c.r, k.alvo
     """
     return {(r["g"], r["r"], r["ordem_dre"]): r for r in leitor.consultar(sql)}
 
@@ -111,12 +116,26 @@ def test_controle_c01_comparavel_2023(catalogo):
     assert rl.classificacao is Classificacao.FAVORAVEL
 
 
-def test_ebitda_ebit_pendentes_na_comparacao(catalogo):
+def test_ebitda_ebit_padrao_cvm_na_comparacao(catalogo):
     res = catalogo.comparar_cenarios(Filtros(inicio=date(2022, 1, 1), fim=date(2022, 12, 1)))
-    for linha in res.linhas:
-        if linha.ordem_dre in (8, 11):
-            assert linha.status is StatusComparabilidade.PENDENTE_HOMOLOGACAO
-            assert linha.realizado is None and linha.classificacao is None
+    p = {l.ordem_dre: l for l in res.linhas}
+    for ordem in (8, 11):
+        assert p[ordem].status is StatusComparabilidade.COMPARAVEL
+        assert p[ordem].classificacao is not None
+    # E2: Resultado líquido = EBIT + Resultado financeiro + IR/CSLL.
+    for campo in ("realizado", "base"):
+        soma = getattr(p[11], campo) + getattr(p[7], campo) + getattr(p[12], campo)
+        assert abs(soma - getattr(p[13], campo)) <= TOL
+
+
+def test_desvios_conta_do_ebitda_somam_o_desvio_do_indicador(catalogo):
+    filtros = Filtros(inicio=date(2022, 1, 1), fim=date(2022, 12, 1))
+    linha = next(l for l in catalogo.comparar_cenarios(filtros).linhas if l.ordem_dre == 8)
+    res = catalogo.maiores_desvios_conta(filtros, ordem_dre=8, sentido="todas", limite=50)
+    assert res.descricao_dre.strip() == "= EBITDA"
+    assert {c.ordem_dre for c in res.contas} <= {1, 2, 4, 6, 10}
+    if res.total_contas_comparadas <= 50:
+        assert abs(sum(c.desvio_rs for c in res.contas) - linha.desvio_rs) <= TOL
 
 
 def test_cumprimento_somente_receitas(catalogo):
@@ -152,10 +171,19 @@ def test_evolucao_mensal(catalogo):
     assert total == Decimal("5038227.39")
 
 
-@pytest.mark.parametrize("ordem", [8, 11, 14])
+@pytest.mark.parametrize("ordem", [0, 14])
 def test_posicao_invalida(catalogo, ordem):
     with pytest.raises((PosicaoInvalida, ValueError)):
         catalogo.evolucao_mensal(Filtros(), ordem)
+
+
+@pytest.mark.parametrize("ordem", [8, 11])
+def test_evolucao_ebitda_ebit(catalogo, ordem):
+    res = catalogo.evolucao_mensal(Filtros(), ordem)
+    assert len(res.pontos) == 36
+    com_realizado = [p.competencia for p in res.pontos if p.realizado is not None]
+    assert (min(com_realizado), max(com_realizado)) == PERIODOS[Cenario.REALIZADO]
+    assert all(p.orcado is not None and p.previsto is not None for p in res.pontos)
 
 
 def test_filial_inexistente(catalogo):
@@ -208,7 +236,7 @@ def test_cobertura_dados(catalogo):
     }
     assert [f.cod_filial for f in res.filiais] == ["01", "02", "03"]
     assert len(res.posicoes) == 13
-    assert {p.ordem_dre for p in res.posicoes if p.pendente_homologacao} == {8, 11}
+    assert {p.ordem_dre for p in res.posicoes if p.calculada_cvm} == {8, 11}
 
 
 def test_rastreabilidade_expoe_sql_e_parametros(catalogo):

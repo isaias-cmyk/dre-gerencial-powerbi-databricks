@@ -33,6 +33,20 @@ Regra igual à da tabela `_ConfigCobertura` do modelo: o corte é o último mês
 
 Linha 13 (resultado líquido), período total: Realizado R$ 5.038.227,39; Orçado R$ 6.622.493,82; Previsto R$ 6.157.931,19. Conferidos no Databricks e no snapshot da demonstração (`dre-ai/tests/test_controles.py`, `test_snapshot.py`).
 
+EBITDA e EBIT, padrão CVM, período total ([plano-ebitda-ebit.md](plano-ebitda-ebit.md)): Realizado R$ 6.475.368,38 / R$ 6.188.060,91; Orçado R$ 8.460.586,44 / R$ 8.100.193,13; Previsto R$ 7.995.184,87 / R$ 7.635.015,48. Identidade: Resultado líquido = EBIT + Resultado financeiro + IR/CSLL, por filial e mês, nos três cenários (`test_controles.py`).
+
+## EBITDA e EBIT (padrão CVM)
+
+Decisão do usuário em 09/12/2026: o DRE AI adota o padrão CVM já homologado no Power BI em 09/11/2026 (Resolução CVM 156, antiga ICVM 527). Isso encerra a divergência entre o `AGENTS.md` ("sem cálculo até homologação contábil") e a homologação da Fase 5.
+
+- A view traz as linhas 8 e 11 sem valor; o assistente as calcula por filial e competência, antes de qualquer agregação:
+  - EBITDA (8) = Margem de contribuição (5) + Despesas operacionais (6) + Outras receitas e despesas (10);
+  - EBIT (11) = EBITDA + Depreciação e amortização (9);
+  - Resultado financeiro (7) e IR/CSLL (12) ficam abaixo do EBIT.
+- Mesma regra das medidas DAX: o indicador fica ausente (`None`) quando a margem de contribuição do cenário é ausente; nunca vira zero. Componentes ausentes com margem presente contam como zero (não há esse caso no Databricks, conferido em 09/12/2026: 0 de 108 pares filial-mês).
+- São indicadores de resultado: realizado acima da base é favorável.
+- Desvios por conta do EBITDA/EBIT reúnem as contas das linhas analíticas que os compõem (1, 2, 4, 6, 10 e, no EBIT, 9).
+
 ## Pendências contábeis
 
-- **EBITDA (linha 8) e EBIT (linha 11):** `NULL` na view. O modelo Power BI os calcula como medidas DAX pelo padrão CVM ([homologacao-fase5.md](homologacao-fase5.md)), enquanto o `AGENTS.md` pede mantê-los sem cálculo até homologação contábil. O DRE AI segue o `AGENTS.md`: não calcula nem responde EBITDA/EBIT e indica o relatório. A divergência entre os dois documentos precisa de decisão do responsável contábil.
+- Nenhuma pendência aberta no assistente. Outra definição de EBITDA/EBIT exigiria nova homologação nas medidas DAX e no DRE AI.

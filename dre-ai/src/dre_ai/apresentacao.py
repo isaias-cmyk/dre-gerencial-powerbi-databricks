@@ -71,7 +71,7 @@ def tabela_dre(r: ResultadoDRE) -> pd.DataFrame:
             "Realizado": brl(l.realizado),
             "Orçado": brl(l.orcado),
             "Previsto": brl(l.previsto),
-            "Observação": "pendente de homologação" if l.pendente_homologacao else "",
+            "Observação": "padrão CVM" if l.calculada_cvm else "",
         }
         for l in r.linhas
     ])

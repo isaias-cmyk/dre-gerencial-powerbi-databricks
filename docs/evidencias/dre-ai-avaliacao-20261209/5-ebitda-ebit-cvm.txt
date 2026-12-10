@@ -1,0 +1,9 @@
+Qwen3 8B (Ollama, CPU) + snapshot, 09/12/2026: perguntas de EBITDA/EBIT apos a liberacao pelo padrao CVM.
+CASO = conferido contra avaliacao/casos.py; EXTRA = pergunta inedita (ferramenta, ordem_dre, foco | texto).
+Obs.: a ultima resposta foi gerada antes da correcao do titulo (dizia "da linha Custos..."; agora diz "da linha EBITDA").
+
+CASO Como ficou o EBITDA de 2022 contra o orçamento? -> OK | Realizado x Orçado (consolidado das filiais, 01/2022 a 12/2022). EBITDA: Realizado R$ 2.721.762,16 contra Orçado R$ 2.838.347,06, desvio de -R$ 116.584,90 (-4,11%), desfavorável.
+CASO Qual filial teve o melhor EBIT em 2022? -> OK | EBIT, Realizado x Orçado por filial (consolidado das filiais, 01/2022 a 12/2022). Pior desempenho: Rio de Janeiro, desvio de -R$ 88.485,51 (-10,79%), desfavorável. Melhor desempenho: São Paulo, desvio de R$ 7.501,44 (0,6
+EXTRA Qual foi o LAJIDA de São Paulo em 2021? -> dre_periodo None 8 | DRE (São Paulo, 01/2021 a 12/2021), valores de cada cenário sem comparação. EBITDA: Realizado R$ 1.264.987,55, Orçado R$ 1.241.033,52, Previsto R$ 1.253.561,69.
+EXTRA Como evoluiu o EBIT mês a mês em 2022? -> evolucao_mensal 11 None | EBIT (consolidado das filiais, 01/2022 a 12/2022): 12 meses com realizado. Começou em R$ 208.676,61 (01/2022) e terminou em R$ 308.433,57 (12/2022). Maior valor: R$ 308.433,57 em 12/2022; menor: R$ 162.524,61 em 08/2022.
+EXTRA Quais contas mais pesaram no EBITDA de 2023? -> maiores_desvios_conta 8 None | Contas com maiores desvios desfavoráveis da linha Custos das mercadorias e serviços, Realizado x Orçado (consolidado das filiais, 01/2023 a 12/2023). 1) Custo dos serviços prestados: -R$ 202.652,62 (-4,32%); 2) Vendas de

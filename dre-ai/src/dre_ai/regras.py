@@ -18,10 +18,10 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from .schemas import LINHAS_PENDENTES_HOMOLOGACAO, PERIODOS, Cenario
+from .schemas import LINHAS_CVM, PERIODOS, Cenario, LinhaDRE
 
 TOLERANCIA = Decimal("0.01")
-LINHAS_COM_IMPACTO = frozenset({1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13})
+LINHAS_COM_IMPACTO = frozenset(range(1, 14))
 LINHAS_COM_CUMPRIMENTO = frozenset({1, 3})
 
 
@@ -35,7 +35,6 @@ class StatusComparabilidade(StrEnum):
     COMPARAVEL = "comparável"
     SEM_REALIZADO = "sem realizado no recorte"
     LACUNA = "lacuna de dados no período comparável"
-    PENDENTE_HOMOLOGACAO = "indicador pendente de homologação (EBITDA/EBIT)"
 
 
 def somar(valores: Iterable[Decimal | None]) -> Decimal | None:
@@ -110,7 +109,33 @@ def corte_comparavel(filiais: Sequence[str], meses: Iterable[date]) -> date | No
     return max(cobertos)
 
 
-def status_linha(ordem_dre: int) -> StatusComparabilidade | None:
-    if ordem_dre in LINHAS_PENDENTES_HOMOLOGACAO:
-        return StatusComparabilidade.PENDENTE_HOMOLOGACAO
-    return None
+def calcular_linhas_cvm(linhas: Sequence[LinhaDRE]) -> list[LinhaDRE]:
+    """Preenche EBITDA (8) e EBIT (11) pelo padrão CVM, por filial e competência.
+
+    Mesma regra das medidas DAX homologadas: o indicador fica ausente se a
+    Margem de contribuição do cenário for ausente; com a margem presente, os
+    demais componentes ausentes contam como zero (no Databricks não há esse
+    caso: conferido em 09/12/2026). As demais linhas não mudam.
+    """
+    por_par: dict[tuple[str, date], dict[int, LinhaDRE]] = {}
+    for l in linhas:
+        por_par.setdefault((l.cod_filial, l.competencia), {})[l.ordem_dre] = l
+    calculadas: dict[tuple[str, date, int], LinhaDRE] = {}
+    for (filial, competencia), posicoes in por_par.items():
+        for ordem, componentes in LINHAS_CVM.items():  # 8 antes de 11
+            if ordem not in posicoes:
+                continue
+            valores = {}
+            for c in Cenario:
+                partes = [
+                    (calculadas.get((filial, competencia, o)) or posicoes.get(o))
+                    for o in componentes
+                ]
+                base = partes[0].valor(c) if partes[0] is not None else None
+                valores[c.value] = None if base is None else base + sum(
+                    (p.valor(c) or Decimal("0")) for p in partes[1:] if p is not None
+                )
+            calculadas[(filial, competencia, ordem)] = posicoes[ordem].model_copy(
+                update={**valores, "calculada": True}
+            )
+    return [calculadas.get((l.cod_filial, l.competencia, l.ordem_dre), l) for l in linhas]

@@ -57,7 +57,8 @@ def mes(valor: date | None) -> str:
 
 
 def _titulo_linha(descricao: str) -> str:
-    return descricao.strip().lstrip("=(-) ").strip().capitalize()
+    titulo = descricao.strip().lstrip("=(-) ").strip()
+    return titulo if titulo in ("EBITDA", "EBIT") else titulo.capitalize()
 
 
 # --- resumos ------------------------------------------------------------------
@@ -116,7 +117,7 @@ def resumir(resultado: Any, foco_ordem: int | None = None) -> dict[str, Any]:
                     "realizado": brl(l.realizado),
                     "orcado": brl(l.orcado),
                     "previsto": brl(l.previsto),
-                    **({"status": "pendente de homologação"} if l.pendente_homologacao else {}),
+                    **({"calculo": "padrão CVM"} if l.calculada_cvm else {}),
                 }
                 for l in resultado.linhas
             ],
@@ -181,8 +182,8 @@ def resumir(resultado: Any, foco_ordem: int | None = None) -> dict[str, Any]:
             "periodos": {NOME_CENARIO[p.cenario]: f"{mes(p.inicio)} a {mes(p.fim)}" for p in resultado.periodos},
             "filiais": [f.filial for f in resultado.filiais],
             "linhas_dre": [_titulo_linha(p.descricao_dre) for p in resultado.posicoes],
-            "pendentes_de_homologacao": [
-                _titulo_linha(p.descricao_dre) for p in resultado.posicoes if p.pendente_homologacao
+            "calculadas_padrao_cvm": [
+                _titulo_linha(p.descricao_dre) for p in resultado.posicoes if p.calculada_cvm
             ],
         }
     raise TypeError(f"resultado não suportado: {type(resultado).__name__}")

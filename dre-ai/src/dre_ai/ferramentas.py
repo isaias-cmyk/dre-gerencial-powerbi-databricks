@@ -17,6 +17,7 @@ from .db import LeitorDatabricks
 from .regras import (
     Classificacao,
     StatusComparabilidade,
+    calcular_linhas_cvm,
     classificar,
     corte_comparavel,
     cumprimento,
@@ -46,7 +47,7 @@ from .resultados import (
     ResultadoRanking,
 )
 from .schemas import (
-    LINHAS_PENDENTES_HOMOLOGACAO,
+    ANALITICAS_DO_SUBTOTAL,
     PERIODOS,
     Cenario,
     Filtros,
@@ -55,7 +56,7 @@ from .schemas import (
 
 
 class PosicaoInvalida(ValueError):
-    """Posição da DRE inexistente ou pendente de homologação."""
+    """Posição da DRE inexistente."""
 
 
 class FilialInexistente(ValueError):
@@ -71,7 +72,7 @@ def _posicoes(linhas: Sequence[LinhaDRE]) -> dict[int, PosicaoDRE]:
                 ordem_dre=l.ordem_dre,
                 descricao_dre=l.descricao_dre,
                 subtotal=l.subtotal,
-                pendente_homologacao=l.pendente_homologacao,
+                calculada_cvm=l.calculada_cvm,
             ),
         )
     return dict(sorted(vistas.items()))
@@ -157,7 +158,7 @@ class CatalogoDRE:
                 realizado=somar(l.realizado for l in por_posicao[o]),
                 orcado=somar(l.orcado for l in por_posicao[o]),
                 previsto=somar(l.previsto for l in por_posicao[o]),
-                pendente_homologacao=p.pendente_homologacao,
+                calculada_cvm=p.calculada_cvm,
             )
             for o, p in _posicoes(linhas).items()
         )
@@ -191,10 +192,7 @@ class CatalogoDRE:
             por_posicao[l.ordem_dre].append(l)
         comparadas = []
         for ordem, pos in _posicoes(linhas).items():
-            if ordem in LINHAS_PENDENTES_HOMOLOGACAO:
-                status, r, b = StatusComparabilidade.PENDENTE_HOMOLOGACAO, None, None
-            else:
-                status, r, b = _comparar_valores(por_posicao[ordem], periodo, base)
+            status, r, b = _comparar_valores(por_posicao[ordem], periodo, base)
             d = desvio(r, b)  # type: ignore[arg-type]
             imp = impacto(ordem, d)
             comparadas.append(
@@ -291,8 +289,12 @@ class CatalogoDRE:
         if not 1 <= limite <= 50:
             raise ValueError("limite deve estar entre 1 e 50")
         linhas_dre, _ = self._linhas(filtros)
+        alvo: frozenset[int] | None = None
+        descricao = None
         if ordem_dre is not None:
-            self._posicao_valida(linhas_dre, ordem_dre)
+            descricao = self._posicao_valida(linhas_dre, ordem_dre).descricao_dre
+            # Subtotal (ex.: EBITDA) = contas das linhas analíticas que o compõem.
+            alvo = ANALITICAS_DO_SUBTOTAL.get(ordem_dre, frozenset({ordem_dre}))
         periodo = _periodo_comparavel(linhas_dre)
         contas, rastro = repositorio.carregar_contas(self.leitor, filtros)
         agregadas: list[ContaComparada] = []
@@ -300,7 +302,7 @@ class CatalogoDRE:
             grupos: dict[str, list] = defaultdict(list)
             for c in contas:
                 if c.competencia <= periodo.fim and (  # type: ignore[operator]
-                    ordem_dre is None or c.ordem_dre == ordem_dre
+                    alvo is None or c.ordem_dre in alvo
                 ):
                     grupos[c.conta_codigo].append(c)
             for codigo, grupo in grupos.items():
@@ -329,7 +331,7 @@ class CatalogoDRE:
             "todas": com_desvio,
         }[sentido]
         return ResultadoDesviosConta(
-            filtros=filtros, base=base, ordem_dre=ordem_dre, sentido=sentido,
+            filtros=filtros, base=base, ordem_dre=ordem_dre, descricao_dre=descricao, sentido=sentido,
             periodo=periodo, contas=tuple(selecionadas[:limite]),
             total_contas_comparadas=len(com_desvio), rastreabilidade=rastro,
         )
@@ -337,6 +339,7 @@ class CatalogoDRE:
     # -------------------------------------------------------------------------
     def _linhas(self, filtros: Filtros) -> tuple[list[LinhaDRE], Rastreabilidade]:
         linhas, rastro = repositorio.carregar_linhas_dre(self.leitor, filtros)
+        linhas = calcular_linhas_cvm(linhas)
         if filtros.filiais is not None:
             ausentes = set(filtros.filiais) - {l.cod_filial for l in linhas}
             if ausentes:
@@ -350,11 +353,6 @@ class CatalogoDRE:
         posicoes = _posicoes(linhas)
         if ordem_dre not in posicoes:
             raise PosicaoInvalida(f"posição {ordem_dre} inexistente na DRE")
-        if ordem_dre in LINHAS_PENDENTES_HOMOLOGACAO:
-            raise PosicaoInvalida(
-                f"posição {ordem_dre} ({posicoes[ordem_dre].descricao_dre}) está "
-                "pendente de homologação e não é calculada pelo assistente"
-            )
         return posicoes[ordem_dre]
 
 

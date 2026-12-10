@@ -117,6 +117,8 @@ _POSICOES = [
     (1, r"receita (operacional )?bruta|faturamento"),
     (2, r"deduc"),
     (5, r"margem"),
+    (8, r"\bebitda\b|\blajida?\b"),
+    (11, r"\bebit\b|\blajir\b"),
     (4, r"custo"),
     (6, r"despesas? operac|despesas? administ|despesas? comerc|despesas?(?! financ)"),
     (7, r"resultado financeiro|despesas? financ|juros"),

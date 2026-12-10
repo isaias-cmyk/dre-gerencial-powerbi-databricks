@@ -37,7 +37,7 @@ class PosicaoDRE(_Base):
     ordem_dre: int
     descricao_dre: str
     subtotal: bool
-    pendente_homologacao: bool
+    calculada_cvm: bool = False
 
 
 class PeriodoCenario(_Base):
@@ -73,7 +73,7 @@ class LinhaResumo(_Base):
     realizado: Decimal | None
     orcado: Decimal | None
     previsto: Decimal | None
-    pendente_homologacao: bool
+    calculada_cvm: bool = False
 
 
 class ResultadoDRE(_Base):
@@ -168,6 +168,8 @@ class ResultadoDesviosConta(_Base):
     filtros: Filtros
     base: CenarioBase
     ordem_dre: int | None
+    # Linha pedida (para subtotais como EBITDA, as contas vêm das linhas componentes).
+    descricao_dre: str | None = None
     sentido: Literal["desfavoraveis", "favoraveis", "todas"]
     periodo: PeriodoComparavel
     contas: tuple[ContaComparada, ...]

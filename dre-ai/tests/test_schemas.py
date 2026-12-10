@@ -30,15 +30,20 @@ def test_realizado_apos_maio_2023_e_rejeitado():
         _linha(competencia=date(2023, 6, 1), ano=2023)
 
 
-def test_ebitda_com_valor_e_rejeitado():
+def test_ebitda_com_valor_vindo_da_view_e_rejeitado():
     with pytest.raises(ValidationError, match="EBITDA/EBIT"):
         _linha(ordem_dre=8, descricao_dre="= EBITDA")
 
 
-def test_ebit_sem_valor_e_pendente():
+def test_ebitda_calculado_pelo_padrao_cvm_e_aceito():
+    linha = _linha(ordem_dre=8, descricao_dre="= EBITDA", calculada=True)
+    assert linha.calculada_cvm and linha.realizado == Decimal("10.00")
+
+
+def test_ebit_sem_valor_na_view():
     linha = _linha(ordem_dre=11, descricao_dre="= EBIT",
                    realizado=None, orcado=None, previsto=None)
-    assert linha.pendente_homologacao
+    assert linha.calculada_cvm and not linha.calculada
 
 
 @pytest.mark.parametrize("ordem", [0, 14])

@@ -54,8 +54,6 @@ def _avaliacao(item: Any) -> str:
 
 
 def _frase_comparada(linha: Any, base: str) -> str:
-    if linha.status is StatusComparabilidade.PENDENTE_HOMOLOGACAO:
-        return f"{_titulo_linha(linha.descricao_dre)}: pendente de homologação contábil, sem cálculo."
     if linha.realizado is None:
         return f"{_titulo_linha(linha.descricao_dre)}: sem realizado no período."
     frase = (f"{_titulo_linha(linha.descricao_dre)}: Realizado {brl(linha.realizado)} contra "
@@ -94,7 +92,7 @@ def _dre(r: ResultadoDRE, foco: int | None, nomes: dict[str, str]) -> str:
     if r.aviso:
         partes.append(r.aviso)
     if foco is None:
-        partes.append("EBITDA e EBIT estão pendentes de homologação; as demais linhas estão na tabela.")
+        partes.append("EBITDA e EBIT seguem o padrão CVM; as demais linhas estão na tabela.")
     return " ".join(partes)
 
 
@@ -143,7 +141,7 @@ def _ranking(r: ResultadoRanking) -> str:
 def _contas(r: ResultadoDesviosConta, nomes: dict[str, str]) -> str:
     base = NOME_CENARIO[r.base]
     tipo = {"desfavoraveis": "desfavoráveis", "favoraveis": "favoráveis", "todas": ""}[r.sentido]
-    alvo = f" da linha {_titulo_linha(r.contas[0].descricao_dre)}" if r.ordem_dre and r.contas else ""
+    alvo = f" da linha {_titulo_linha(r.descricao_dre)}" if r.descricao_dre else ""
     cabeca = f"Contas com maiores desvios {tipo}{alvo}, Realizado x {base} ({_onde(r, nomes)})."
     if r.periodo.status is StatusComparabilidade.SEM_REALIZADO:
         return f"{cabeca} {_nota_periodo(r)}"
@@ -163,12 +161,11 @@ def _cobertura(r: ResultadoCobertura) -> str:
     real = periodos.get(Cenario.REALIZADO)
     orc = periodos.get(Cenario.ORCADO)
     prev = periodos.get(Cenario.PREVISTO)
-    pendentes = [_titulo_linha(p.descricao_dre) for p in r.posicoes if p.pendente_homologacao]
     return (
         f"Realizado de {mes(real.inicio)} a {mes(real.fim)}; Orçado de {mes(orc.inicio)} a "
         f"{mes(orc.fim)}; Previsto de {mes(prev.inicio)} a {mes(prev.fim)}. "
         f"Filiais: {', '.join(f.filial for f in r.filiais)}. "
-        f"A DRE tem {len(r.posicoes)} linhas; {' e '.join(pendentes)} estão pendentes de homologação."
+        f"A DRE tem {len(r.posicoes)} linhas; EBITDA e EBIT são calculados pelo padrão CVM."
     )
 
 

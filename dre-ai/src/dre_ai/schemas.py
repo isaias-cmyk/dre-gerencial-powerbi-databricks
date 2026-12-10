@@ -4,7 +4,8 @@ Regras do AGENTS.md representadas aqui:
 - valores das views já ajustados (nenhum sinal é reaplicado);
 - NULL de realizado permanece None (ausência), nunca zero;
 - realizado só existe entre jan/2021 e mai/2023;
-- EBITDA (8) e EBIT (11) não têm valor na view e ficam pendentes.
+- EBITDA (8) e EBIT (11) não têm valor na view; são calculados pelo padrão CVM
+  (homologação de 09/11/2026, aceita para o assistente em 09/12/2026).
 """
 
 from __future__ import annotations
@@ -32,7 +33,18 @@ PERIODOS: dict[Cenario, tuple[date, date]] = {
 PERIODO_TOTAL = (date(2021, 1, 1), date(2023, 12, 1))
 
 LINHA_RESULTADO_LIQUIDO = 13
-LINHAS_PENDENTES_HOMOLOGACAO = frozenset({8, 11})  # EBITDA, EBIT
+# Padrão CVM (Resolução CVM 156): EBITDA = Margem de contribuição + Despesas
+# operacionais + Outras receitas e despesas; EBIT = EBITDA + Depreciação e amortização.
+LINHA_EBITDA, LINHA_EBIT = 8, 11
+LINHAS_CVM: dict[int, tuple[int, ...]] = {LINHA_EBITDA: (5, 6, 10), LINHA_EBIT: (LINHA_EBITDA, 9)}
+# Linhas analíticas (as que têm contas) que compõem cada subtotal.
+ANALITICAS_DO_SUBTOTAL: dict[int, frozenset[int]] = {
+    3: frozenset({1, 2}),
+    5: frozenset({1, 2, 4}),
+    8: frozenset({1, 2, 4, 6, 10}),
+    11: frozenset({1, 2, 4, 6, 9, 10}),
+    13: frozenset({1, 2, 4, 6, 7, 9, 10, 12}),
+}
 
 _COD_FILIAL = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
 
@@ -115,7 +127,7 @@ class LinhaConta(BaseModel):
     @model_validator(mode="after")
     def _regras(self) -> "LinhaConta":
         _validar_periodos(self.competencia, {c: self.valor(c) for c in Cenario})
-        if self.ordem_dre in LINHAS_PENDENTES_HOMOLOGACAO:
+        if self.ordem_dre in LINHAS_CVM:
             raise ValueError("conta analítica não pode apontar para EBITDA/EBIT")
         return self
 
@@ -135,10 +147,12 @@ class LinhaDRE(BaseModel):
     realizado: Decimal | None
     orcado: Decimal | None
     previsto: Decimal | None
+    # True quando os valores foram calculados pela fórmula CVM (linhas 8 e 11).
+    calculada: bool = False
 
     @property
-    def pendente_homologacao(self) -> bool:
-        return self.ordem_dre in LINHAS_PENDENTES_HOMOLOGACAO
+    def calculada_cvm(self) -> bool:
+        return self.ordem_dre in LINHAS_CVM
 
     def valor(self, cenario: Cenario) -> Decimal | None:
         return getattr(self, cenario.value)
@@ -148,7 +162,7 @@ class LinhaDRE(BaseModel):
         _validar_periodos(self.competencia, {c: self.valor(c) for c in Cenario})
         if self.ano != self.competencia.year:
             raise ValueError("ano diverge da competência")
-        if self.pendente_homologacao and any(
+        if self.calculada_cvm and not self.calculada and any(
             self.valor(c) is not None for c in Cenario
         ):
             raise ValueError(

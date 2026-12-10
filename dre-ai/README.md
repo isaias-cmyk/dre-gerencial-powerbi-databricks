@@ -19,20 +19,19 @@ Everything is free: Databricks Free Edition, Ollama running locally, open-source
 - **Same financial rules as the Power BI model:** comparable period (only months in which every selected branch has Actuals), favourable/unfavourable by P&L sign with a R$ 0.01 tolerance, budget achievement only for revenue lines, NULL Actuals kept as missing (never zero), subtotals read from the view (the 13 lines are never summed).
 - **Traceable answers:** every answer shows the tool, its arguments, the comparable period, the table, a chart and the exact SQL with parameters.
 - **Demo mode without Databricks or Ollama:** a Parquet snapshot (95 KB, checked by SHA-256) proven identical to Databricks for all six tools; without Ollama a keyword interpreter takes over (with known limits, below).
-- **Refusals:** EBITDA/EBIT, off-topic questions and prompt injection are refused; out-of-range periods get a clarification.
+- **EBITDA and EBIT by the CVM standard:** the view has no values on these lines; the assistant calculates them per branch and month exactly like the homologated DAX measures (EBITDA = Contribution Margin + Operating Expenses + Other Income and Expenses; EBIT = EBITDA + Depreciation and Amortisation) and checks them against the Power BI control totals.
+- **Refusals:** off-topic questions and prompt injection are refused; out-of-range periods get a clarification.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    Q[Question] --> G{EBITDA / EBIT?}
-    G -- yes --> R1[Refusal]
-    G -- no --> I["Interpretation<br/>Qwen3 8B via Ollama<br/>(or keywords in the demo)"]
+    Q[Question] --> I["Interpretation<br/>Qwen3 8B via Ollama<br/>(or keywords in the demo)"]
     I --> X["Rule-based extraction<br/>period · branch · line · scenario<br/>(overrides the model)"]
     X --> V["Pydantic validation<br/>Intencao → Filtros"]
     V --> T["Fixed query (1 of 6)<br/>read-only SQL"]
     T --> D[("Databricks gold views<br/>or Parquet snapshot")]
-    D --> F["Financial rules<br/>comparable period · variance · status"]
+    D --> F["Financial rules<br/>EBITDA/EBIT (CVM) · comparable period · variance · status"]
     F --> N["Answer text by rules<br/>exact figures"]
     N --> UI["Streamlit<br/>text · table · chart · SQL"]
 ```
@@ -41,7 +40,7 @@ flowchart LR
 | --- | --- |
 | `config.py`, `db.py` | Settings from `.env`; read-only Databricks connection (OAuth via CLI profile, no token in the project); rejects anything that is not a single `SELECT`/`WITH` |
 | `schemas.py`, `resultados.py` | Pydantic contracts: periods, filters, P&L lines and every tool result with traceability (sources, SQL, parameters) |
-| `repositorio.py`, `ferramentas.py`, `regras.py` | Fixed SQL and the six tools; comparable period, variance, status and achievement |
+| `repositorio.py`, `ferramentas.py`, `regras.py` | Fixed SQL and the six tools; EBITDA/EBIT (CVM), comparable period, variance, status and achievement |
 | `intencao.py`, `extracao.py` | The LLM's structured output and rule-based extraction that overrides it |
 | `agente.py`, `narrativa.py`, `guardas.py` | LangChain + Ollama orchestration; rule-based answer text; guards for the optional LLM-written text |
 | `snapshot.py`, `interpretacao_regras.py` | Demo mode: verified snapshot and keyword interpreter |
@@ -61,11 +60,11 @@ Real Databricks, Qwen3 8B on CPU (Intel i7-1165G7, no GPU). Details and raw resu
 
 | Test | Result |
 | --- | --- |
-| Routing, 33 questions (comparisons, P&L, trend, ranking, accounts, coverage, refusals) | **33/33** |
+| Routing, 33 questions (comparisons, P&L, trend, ranking, accounts, coverage, EBITDA/EBIT, refusals) | **33/33** |
 | Routing, 10 unseen paraphrases (never used for tuning) — Qwen3 8B | **10/10** |
 | Same 10 paraphrases — keyword interpreter (demo fallback) | 4/10 |
 | Answer time (rule-based text), median / max | 15.7 s / 21.5 s |
-| Automated tests (offline + integration with Databricks) | 194/194 |
+| Automated tests (offline + integration with Databricks) | 209/209 |
 
 **Why the answer text is written by rules, not by the LLM.** In the first evaluation the model wrote the text itself: about 10 of 27 answers were factually wrong even after a numeric guard (flipped percentage signs, "favourable" invented for a worse-than-budget result, a value attributed to the wrong month). Since then the LLM only interprets the question. An LLM-written mode is still available (`redacao="modelo"`) behind guards for numbers, signs and status words; in the last run the guards rejected 9 of 27 texts, which were replaced by the rule-based text.
 
@@ -88,7 +87,7 @@ python -m venv .venv
 
 ## Limitations
 
-- **EBITDA and EBIT are not answered.** The Power BI model calculates them as DAX measures (CVM standard, see [docs/homologacao-fase5.md](../docs/homologacao-fase5.md)), but the project rules ([AGENTS.md](../docs/dev-log/AGENTS.md)) still keep them pending accounting sign-off; until that is settled, the assistant refers the user to the report.
+- **EBITDA and EBIT follow the CVM standard** adopted in the Power BI model ([docs/plano-ebitda-ebit.md](../docs/plano-ebitda-ebit.md)); another definition (for example, with financial result above EBIT) would need a new sign-off.
 - **Keyword interpreter is limited:** it got 4/10 on unseen paraphrases. In the hosted demo, prefer the suggested questions or similar wording.
 - **Compound questions** ("compare 2022 and 2023") are not split into several queries.
 - **CPU-only LLM:** 13–50 s per question on the test machine.
