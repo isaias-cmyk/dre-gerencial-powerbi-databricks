@@ -1,12 +1,12 @@
 """Agente DRE AI: LangChain + Ollama (Qwen3 8B local).
 
 Fluxo de cada pergunta:
-1. guarda de tema (EBITDA/EBIT) — recusa sem chamar o modelo;
-2. modelo interpreta a pergunta em `Intencao` (saída estruturada, JSON Schema);
-3. `Resolvedor` valida e converte em chamada do catálogo (Pydantic);
-4. catálogo executa SQL fixo no Databricks e aplica as regras financeiras;
-5. modelo redige a resposta a partir do resumo formatado;
-6. guarda numérica: se o texto trouxer número sem origem nos dados, ele é
+1. modelo interpreta a pergunta em `Intencao` (saída estruturada, JSON Schema);
+2. `Resolvedor` valida e converte em chamada do catálogo (Pydantic);
+3. catálogo executa SQL fixo no Databricks e aplica as regras financeiras
+   (EBITDA e EBIT calculados pelo padrão CVM);
+4. modelo redige a resposta a partir do resumo formatado;
+5. guarda numérica: se o texto trouxer número sem origem nos dados, ele é
    descartado e vale a resposta determinística.
 """
 
@@ -25,7 +25,7 @@ from .extracao import extrair_posicao
 from .formatacao import resumir
 from .interpretacao_regras import InterpretadorRegras
 from .narrativa import narrar
-from .guardas import MENSAGEM_EBITDA, avaliacoes_sem_origem, numeros_sem_origem, tema_bloqueado
+from .guardas import avaliacoes_sem_origem, numeros_sem_origem
 from .intencao import Chamada, Intencao, IntencaoInvalida, Resolvedor
 
 MODELO_PADRAO = "qwen3:8b"
@@ -51,7 +51,8 @@ Ferramentas:
 - fora_do_escopo: qualquer outro assunto.
 
 Regras: inicio/fim no formato AAAA ou AAAA-MM; omita o que a pergunta não disser.
-"lucro" ou "resultado" = ordem_dre 13; "receita líquida" = 3; "margem" = 5; "despesas" = 6; "custos" = 4.
+"lucro" ou "resultado" = ordem_dre 13; "receita líquida" = 3; "margem" = 5; "despesas" = 6; "custos" = 4;
+"EBITDA" ou "LAJIDA" = 8; "EBIT" ou "LAJIR" = 11.
 Responda só com o JSON."""
 
 _SISTEMA_NARRAR = """Você é analista de controladoria. Escreva em português do Brasil uma resposta curta
@@ -110,7 +111,6 @@ class AgenteDRE:
             filiais="; ".join(f"{f.cod_filial}={f.filial}" for f in cobertura.filiais),
             posicoes="; ".join(
                 f"{p.ordem_dre}={p.descricao_dre.strip().lstrip('=(-) ')}"
-                + (" (indisponível)" if p.pendente_homologacao else "")
                 for p in cobertura.posicoes
             ),
         )
@@ -141,9 +141,6 @@ class AgenteDRE:
     # ------------------------------------------------------------------------
     def responder(self, pergunta: str) -> Resposta:
         tempos: dict[str, float] = {}
-        if tema_bloqueado(pergunta):
-            return Resposta(pergunta=pergunta, texto=MENSAGEM_EBITDA, origem_texto="recusa")
-
         t = time.perf_counter()
         try:
             intencao = self.interpretar(pergunta)
@@ -172,8 +169,7 @@ class AgenteDRE:
             resultado = self.executar(chamada)
             tempos["consultar"] = time.perf_counter() - t
         except (IntencaoInvalida, FilialInexistente, PosicaoInvalida) as erro:
-            texto = MENSAGEM_EBITDA if "homologação" in str(erro) else f"{erro}."
-            return Resposta(pergunta=pergunta, texto=texto, origem_texto="esclarecimento",
+            return Resposta(pergunta=pergunta, texto=f"{erro}.", origem_texto="esclarecimento",
                             intencao=intencao, ferramenta=intencao.ferramenta, tempos=tempos)
 
         resumo = resumir(resultado, chamada.foco_ordem)

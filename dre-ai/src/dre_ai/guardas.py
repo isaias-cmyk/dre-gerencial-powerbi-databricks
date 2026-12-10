@@ -1,7 +1,6 @@
 """Guardas do agente.
 
-1. Tema bloqueado: EBITDA/EBIT são recusados antes do modelo de linguagem.
-2. Guarda numérica: todo número no texto do modelo precisa existir no resumo
+1. Guarda numérica: todo número no texto do modelo precisa existir no resumo
    dos dados (aceitando arredondamento e escala mil/milhão). Se algum número
    não tiver origem, o texto é descartado e vale a resposta determinística.
 """
@@ -12,15 +11,6 @@ import json
 import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
-
-_EBITDA = re.compile(r"\bebit(?:d?a)?\b|\blajida?\b|\blajir\b", re.IGNORECASE)
-
-MENSAGEM_EBITDA = (
-    "EBITDA e EBIT estão pendentes de homologação contábil neste projeto e não "
-    "são calculados pelo assistente. Consulte a página DRE do Power BI, onde "
-    "esses indicadores têm tratamento próprio, ou pergunte sobre outra linha da DRE "
-    "(por exemplo, Margem de Contribuição ou Resultado Líquido)."
-)
 
 # Número em formato brasileiro, com sinal opcional antes do número ou de "R$":
 # 1.234.567,89 | -R$ 1.234,56 | 1234,5 | -12,3%
@@ -34,10 +24,6 @@ _AVALIACOES = {
     "Favorável": re.compile(r"\bfavoravel\b"),
     "Em linha": re.compile(r"\bem linha\b"),
 }
-
-
-def tema_bloqueado(pergunta: str) -> bool:
-    return bool(_EBITDA.search(pergunta))
 
 
 def extrair_numeros(texto: str) -> list[tuple[Decimal, int, bool]]:

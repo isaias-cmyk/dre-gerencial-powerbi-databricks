@@ -6,7 +6,7 @@ from decimal import Decimal as D
 import pytest
 
 from dre_ai.extracao import extrair_filiais, extrair_periodo, extrair_posicao
-from dre_ai.guardas import extrair_numeros, numeros_sem_origem, tema_bloqueado
+from dre_ai.guardas import extrair_numeros, numeros_sem_origem
 from dre_ai.intencao import Intencao, IntencaoInvalida, Resolvedor
 from dre_ai.schemas import Cenario
 
@@ -120,13 +120,13 @@ def test_sem_pergunta_usa_campos_do_modelo(resolvedor):
     assert (f.inicio, f.fim, f.filiais) == (date(2022, 3, 1), date(2022, 3, 1), ("02",))
 
 
-@pytest.mark.parametrize("pergunta", ["Qual o EBITDA?", "ebit de 2022", "e o LAJIDA?"])
-def test_tema_bloqueado(pergunta):
-    assert tema_bloqueado(pergunta)
-
-
-def test_tema_livre():
-    assert not tema_bloqueado("qual o resultado líquido?")
+@pytest.mark.parametrize("pergunta, ordem", [
+    ("Qual o EBITDA?", 8), ("e o LAJIDA de 2022?", 8),
+    ("ebit de 2022", 11), ("Como ficou o LAJIR?", 11),
+    ("margem e EBITDA", 5),  # primeira linha citada
+])
+def test_ebitda_ebit_por_palavra_chave(pergunta, ordem):
+    assert extrair_posicao(pergunta) == ordem
 
 
 def test_extrair_numeros_formato_brasileiro():

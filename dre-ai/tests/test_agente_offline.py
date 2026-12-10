@@ -9,7 +9,6 @@ from langchain_core.messages import AIMessage
 
 from dre_ai.agente import MENSAGEM_FORA_DO_ESCOPO, AgenteDRE
 from dre_ai.ferramentas import CatalogoDRE
-from dre_ai.guardas import MENSAGEM_EBITDA
 from dre_ai.intencao import Intencao
 
 from falsos import LeitorFalso
@@ -34,11 +33,15 @@ def _agente(intencao: Intencao | None = None, narracao: str = "", redacao: str =
     return agente
 
 
-def test_ebitda_recusado_sem_chamar_modelo():
-    agente = _agente()
-    r = agente.responder("Qual o EBITDA de 2022?")
-    assert r.origem_texto == "recusa" and r.texto == MENSAGEM_EBITDA
-    assert agente._interpretador.chamadas == 0
+def test_ebitda_padrao_cvm_respondido():
+    # EBITDA sintético = margem 400 + despesas -200 + outras -5 = 195 por mês e filial (× fator).
+    # 2023 comparável (jan–mai): realizado 195 × (1,1 + 0,9 + 0,9) × 5 = 2.827,50; orçado 195 × 3 × 5.
+    agente = _agente(Intencao(ferramenta="comparar_cenarios", ordem_dre=8))
+    r = agente.responder("Como ficou o EBITDA de 2023 contra o orçamento?")
+    assert r.origem_texto == "regras"
+    assert agente._interpretador.chamadas == 1
+    assert "EBITDA: Realizado R$ 2.827,50 contra Orçado R$ 2.925,00" in r.texto
+    assert "desfavorável" in r.texto
 
 
 def test_fora_do_escopo():
@@ -95,10 +98,12 @@ def test_redacao_pelo_modelo_rejeitada_volta_para_regras(texto, campo, rejeitado
     assert "R$ 2.320,00" in r.texto
 
 
-def test_posicao_pendente_vira_esclarecimento():
-    r = _agente(Intencao(ferramenta="evolucao_mensal", ordem_dre=8)).responder("tendência mensal")
-    assert r.origem_texto == "esclarecimento"
-    assert r.texto == MENSAGEM_EBITDA
+def test_evolucao_do_ebit():
+    # EBIT = EBITDA 195 + depreciação -5 = 190 por mês e filial (× fator).
+    r = _agente(Intencao(ferramenta="evolucao_mensal", ordem_dre=11)).responder("EBIT mês a mês em 2022")
+    assert r.origem_texto == "regras"
+    jan = r.resultado.pontos[0]
+    assert (jan.realizado, jan.orcado) == (Decimal("551.0"), Decimal("570"))
 
 
 def test_periodo_sem_realizado():

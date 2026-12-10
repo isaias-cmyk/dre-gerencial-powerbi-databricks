@@ -12,6 +12,7 @@ import pytest
 
 from dre_ai.db import LeitorDatabricks
 from dre_ai.repositorio import carregar_linhas_dre
+from dre_ai.regras import calcular_linhas_cvm
 from dre_ai.schemas import PERIODOS, Cenario, Filtros
 
 pytestmark = pytest.mark.integracao
@@ -26,6 +27,14 @@ CONTROLE_LINHA_13 = {
 }
 # docs/homologacao-fase5.md, C01 (Realizado consolidado, período inteiro).
 CONTROLE_C01_REALIZADO = {3: Decimal("146417811.17"), 5: Decimal("52828995.11")}
+
+# docs/plano-ebitda-ebit.md: EBITDA e EBIT homologados pelo padrão CVM (09/11/2026),
+# consolidado do período inteiro de cada cenário.
+CONTROLE_CVM = {
+    (8, Cenario.REALIZADO): Decimal("6475368.38"), (11, Cenario.REALIZADO): Decimal("6188060.91"),
+    (8, Cenario.ORCADO): Decimal("8460586.44"), (11, Cenario.ORCADO): Decimal("8100193.13"),
+    (8, Cenario.PREVISTO): Decimal("7995184.87"), (11, Cenario.PREVISTO): Decimal("7635015.48"),
+}
 
 # Composição dos subtotais (somente posições analíticas; não soma as 13 linhas).
 COMPOSICAO_SUBTOTAIS = {
@@ -73,7 +82,7 @@ def test_controles_c01_fase5(linhas, ordem):
 @pytest.mark.parametrize("cenario", list(Cenario))
 def test_cobertura_por_cenario(linhas, cenario):
     meses = {l.competencia for l in linhas
-             if l.valor(cenario) is not None and not l.pendente_homologacao}
+             if l.valor(cenario) is not None and not l.calculada_cvm}
     assert (min(meses), max(meses)) == PERIODOS[cenario]
 
 
@@ -82,12 +91,31 @@ def test_realizado_ausente_apos_maio_2023_e_null(linhas):
     assert apos and all(l.realizado is None for l in apos)
 
 
-def test_ebitda_ebit_sem_valor(linhas):
-    pendentes = [l for l in linhas if l.pendente_homologacao]
-    assert pendentes and all(
+def test_ebitda_ebit_sem_valor_na_view(linhas):
+    na_view = [l for l in linhas if l.calculada_cvm]
+    assert na_view and all(
         l.realizado is None and l.orcado is None and l.previsto is None
-        for l in pendentes
+        for l in na_view
     )
+
+
+@pytest.mark.parametrize("ordem, cenario", sorted(CONTROLE_CVM, key=str))
+def test_controle_ebitda_ebit_cvm(linhas, ordem, cenario):
+    total = _soma(calcular_linhas_cvm(linhas), ordem, cenario)
+    assert abs(total - CONTROLE_CVM[(ordem, cenario)]) <= TOLERANCIA
+
+
+@pytest.mark.parametrize("cenario", list(Cenario))
+def test_identidade_resultado_liquido_cvm(linhas, cenario):
+    """E2: Resultado líquido = EBIT + Resultado financeiro + IR/CSLL, por filial e mês."""
+    grade = defaultdict(dict)
+    for l in calcular_linhas_cvm(linhas):
+        grade[(l.cod_filial, l.competencia)][l.ordem_dre] = l.valor(cenario)
+    for chave, p in grade.items():
+        if p[13] is None:
+            assert p[11] is None, chave
+            continue
+        assert abs(p[11] + p[7] + p[12] - p[13]) <= TOLERANCIA, chave
 
 
 @pytest.mark.parametrize("cenario", list(Cenario))

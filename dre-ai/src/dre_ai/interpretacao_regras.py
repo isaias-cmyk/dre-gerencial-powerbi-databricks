@@ -24,7 +24,7 @@ _COMPARAR = re.compile(r"\bcontra\b|\bversus\b|\bvs\b|\bx\b|\bfrente\b|\bdesvio|
                        r"|\bacima\b|\babaixo\b|\bcompar|\bficou\b|\bforam\b")
 _FAVORAVEL = re.compile(r"\bfavorave(l|is)\b|\bmelhor|\bajudaram\b")
 _LIMITE = re.compile(r"\b(\d{1,2})\s+(contas|despesas|custos|itens|maiores)\b")
-_DADOS_DRE = re.compile(r"\blucro|\breceita|\bcusto|\bdespesa|\bmargem|\bresultado|\bdeduc|\bfaturamento|\bimposto"
+_DADOS_DRE = re.compile(r"\blucro|\breceita|\bcusto|\bdespesa|\bmargem|\bresultado|\bdeduc|\bfaturamento|\bimposto|\bebit(da)?\b|\blajid?a?\b|\blajir\b"
                         r"|\brealizado|\borcad|\bprevist|\bdre\b|\bfilia|\bcontas?\b")
 
 

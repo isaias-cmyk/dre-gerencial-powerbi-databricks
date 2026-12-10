@@ -1,6 +1,6 @@
 # Plano — DRE AI (assistente inteligente sobre a DRE Gerencial)
 
-Data: 09/12/2026. Estado: **Fases 1 a 5 concluídas (194/194 testes; roteamento 33/33 e 10/10 em paráfrases inéditas). Demo publicada em https://dre-ai-xpbucks.streamlit.app. Pendente: decisão sobre EBITDA/EBIT.**
+Data: 09/12/2026. Estado: **Fases 1 a 5 concluídas (209/209 testes; roteamento 33/33 e 10/10 em paráfrases inéditas). Demo publicada em https://dre-ai-xpbucks.streamlit.app. EBITDA/EBIT liberados pelo padrão CVM (decisão de 09/12/2026).**
 Base: este repositório (`main` @ `eefa111`), PBIP `DRE Moderno - Databricks2`, Databricks Free Edition `workspace.gold`.
 
 ## 1. Objetivo
@@ -50,7 +50,7 @@ Hardware verificado: 40 GB RAM, i7-1165G7 (4 núcleos), GPU integrada Iris Xe, s
 - Realizado jan/2021–mai/2023; Orçamento/Previsão jan/2021–dez/2023; comparações só em períodos equivalentes.
 - Desvio favorável/desfavorável conforme a natureza da linha, replicando a lógica das medidas `DRE | Classificação x Orçado`.
 - Tolerância de R$ 0,01 nas conciliações.
-- **EBITDA/EBIT:** há divergência documental. `docs/homologacao-fase5.md` registra homologação pelo padrão CVM como medidas DAX; o AGENTS.md do projeto original pede manter sem cálculo. Até decisão, o assistente **não responde** EBITDA/EBIT e indica o Power BI.
+- **EBITDA/EBIT:** há divergência documental. `docs/homologacao-fase5.md` registra homologação pelo padrão CVM como medidas DAX; o AGENTS.md do projeto original pede manter sem cálculo. Decisão de 09/12/2026: o assistente calcula EBITDA/EBIT pelo padrão CVM, igual às medidas DAX ([regras-financeiras.md](regras-financeiras.md)).
 
 ## 6. Estrutura proposta
 
@@ -90,5 +90,5 @@ dre-ai/
 
 - SQL Warehouse ligado (estava parado em 09/12/2026; controles da linha 13 ainda não conferidos nesta rodada).
 - Ollama instalado e `qwen3:8b` baixado.
-- Decisão sobre EBITDA/EBIT no assistente.
+- ~~Decisão sobre EBITDA/EBIT no assistente~~ — padrão CVM (09/12/2026).
 - Streamlit Community Cloud não executa o Ollama: a versão pública, se houver, roda em modo demo (snapshot + respostas sem LLM ou gravadas); a versão completa roda localmente.

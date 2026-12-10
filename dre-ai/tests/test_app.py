@@ -38,7 +38,8 @@ def test_pergunta_sugerida_no_chat(at):
     assert r"R\$ 819.957,24" in texto
 
 
-def test_ebitda_recusado_no_chat(at):
-    at.chat_input[0].set_value("Qual o EBITDA de 2022?").run()
+def test_ebitda_respondido_no_chat(at):
+    at.chat_input[0].set_value("Como ficou o EBITDA de 2023 contra o orçamento?").run()
+    assert not at.exception
     texto = " ".join(m.value for m in at.tabs[0].markdown)
-    assert "homologação" in texto
+    assert "EBITDA: Realizado" in texto and "homologação" not in texto

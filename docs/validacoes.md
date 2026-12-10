@@ -221,3 +221,13 @@ Limitações:
 
 - GitHub (PR #2, mergeado em `main`): diagrama Mermaid renderizado; GIF e telas carregam nos READMEs do DRE AI e da raiz; links relativos e âncoras (inclusive com acento) conferidos na página.
 - Streamlit Community Cloud: https://dre-ai-xpbucks.streamlit.app (branch `main`, `dre-ai/app.py`, Python 3.11). Abre em modo demonstração com interpretador por palavras-chave e aviso de Ollama ausente; tema aplicado. Pergunta sugerida "Como ficou o lucro de 2023 contra o orçamento?" → Realizado R$ 819.957,24 x Orçado R$ 813.676,11, desvio R$ 6.281,13 (0,77%), favorável, igual ao ambiente local. Abas DRE comparativa, Evolução e filiais e Desvios por conta sem exceções, com tabelas e gráficos.
+
+## DRE AI — EBITDA e EBIT pelo padrão CVM — 09/12/2026
+
+- Databricks (SQL direto, 108 pares filial-mês): nenhuma lacuna nos componentes (margem presente com despesas, depreciação ou outras ausentes) em nenhum cenário; totais CVM do período inteiro idênticos aos homologados no Power BI: EBITDA R$ 6.475.368,38 / 8.460.586,44 / 7.995.184,87 e EBIT R$ 6.188.060,91 / 8.100.193,13 / 7.635.015,48 (Realizado / Orçado / Previsto).
+- Testes de integração: controles CVM nos três cenários; identidade Resultado líquido = EBIT + Resultado financeiro + IR/CSLL por filial e mês (≤ R$ 0,01); `comparar_cenarios` × SQL independente nas linhas 8 e 11 (5 grupos × 7 recortes); evolução mensal de EBITDA/EBIT com realizado de 01/2021 a 05/2023; desvios por conta do EBITDA restritos às linhas componentes e somando o desvio do indicador.
+- Suíte completa (offline + Databricks): **209/209** em 80 s.
+- Roteamento por palavras-chave (snapshot): 33/33, com os dois casos de recusa de EBITDA/EBIT trocados por comparação (EBITDA) e ranking (EBIT).
+- Qwen3 8B: 5/5 perguntas de EBITDA/EBIT roteadas corretamente (2 casos da avaliação e 3 inéditas, incluindo "LAJIDA"); ver `docs/evidencias/dre-ai-avaliacao-20261209/5-ebitda-ebit-cvm.txt`. Ao revisar as respostas, o título de "contas que mais pesaram no EBITDA" citava a linha da primeira conta; corrigido para citar a linha pedida.
+- App local (Streamlit): aba DRE comparativa sem exceções, com EBITDA e EBIT de 2023 (R$ 1.029.466,17 x R$ 1.022.108,94; R$ 979.498,31 x R$ 972.094,45, ambos favoráveis).
+- Não verificado: a demo pública só recebe a mudança depois do merge na `main`.

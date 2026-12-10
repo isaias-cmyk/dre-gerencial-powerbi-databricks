@@ -113,3 +113,15 @@ Uso: `cd dre-ai; .venv\Scripts\python -m streamlit run app.py`.
 - Publicação gratuita: `dre-ai/requirements.txt` só com as dependências da demonstração; `app.py` acrescenta `src/` ao `sys.path` para rodar sem instalação (Streamlit Community Cloud).
 - Correção: o cache do Streamlit passa a usar a identidade das classes na chave, e tabelas/gráficos são escolhidos pelo nome da classe. Antes, editar um módulo com o app aberto deixava o catálogo e o histórico com classes antigas (erro de validação Pydantic e `KeyError`).
 - Tabelas com até 15 linhas aparecem inteiras (a DRE comparativa mostra as 13 linhas sem rolagem).
+
+## DRE AI — EBITDA e EBIT pelo padrão CVM — 09/12/2026
+
+Decisão do usuário: liberar EBITDA e EBIT no assistente pelo padrão CVM já homologado nas medidas DAX (Fase 5 do Power BI, 09/11/2026).
+
+- `schemas.py`: `LINHAS_PENDENTES_HOMOLOGACAO` substituída por `LINHAS_CVM` (EBITDA = 5 + 6 + 10; EBIT = EBITDA + 9) e `ANALITICAS_DO_SUBTOTAL`; `LinhaDRE` ganha `calculada` e a propriedade `calculada_cvm`. Valor vindo da view nas linhas 8/11 continua rejeitado.
+- `regras.py`: `calcular_linhas_cvm` preenche as linhas 8 e 11 por filial e competência antes de qualquer agregação; indicador ausente quando a margem de contribuição é ausente (NULL não vira zero). EBITDA/EBIT passam a ter avaliação favorável/desfavorável como indicadores de resultado. Status `PENDENTE_HOMOLOGACAO` removido.
+- `ferramentas.py`: as seis ferramentas usam as linhas calculadas; `maiores_desvios_conta` com EBITDA/EBIT reúne as contas das linhas componentes e informa a linha pedida no resultado.
+- Agente: removidos o bloqueio de tema e a mensagem de recusa; extração por palavras-chave reconhece EBITDA/LAJIDA (8) e EBIT/LAJIR (11); prompt do Qwen3 atualizado.
+- Textos, tabelas e app: "padrão CVM" no lugar de "pendente de homologação"; sugestão "Como ficou o EBITDA de 2022 contra o orçamento?"; siglas EBITDA/EBIT mantidas em maiúsculas.
+- Snapshot da demonstração: sem regeneração (guarda os dados brutos da view; o cálculo é feito na leitura).
+- Testes: controles CVM do período inteiro nos três cenários, identidade Resultado líquido = EBIT + Resultado financeiro + IR/CSLL por filial e mês, EBITDA/EBIT × SQL independente em 5 grupos × 7 recortes, evolução mensal e desvios por conta do EBITDA; casos de avaliação de recusa de EBITDA/EBIT trocados por casos de comparação e ranking.
